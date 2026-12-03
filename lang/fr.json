@@ -1,0 +1,171 @@
+{
+  "ERRANT": {
+    "Controls": {
+      "Group": "Errant — Déplacements",
+      "Select": "Sélectionner (clic sur un chemin pour l'ouvrir ; sur la patrouille ouverte, glisser un point pour le déplacer)",
+      "Trace": "Tracer (clic = poser un point, clic droit = retirer le dernier, Entrée = terminer, Échap = annuler)",
+      "Panel": "Ouvrir le panneau d'Errant"
+    },
+    "Speed": {
+      "One": "{n} case/s",
+      "Many": "{n} cases/s"
+    },
+    "State": {
+      "MovingOne": "{n} patrouille en marche",
+      "MovingMany": "{n} patrouilles en marche",
+      "Idle": "Rien ne bouge",
+      "CountOne": "{n} patrouille sur la scène",
+      "CountMany": "{n} patrouilles sur la scène",
+      "FrozenTitle": "Tout est figé",
+      "FrozenSub": "Aucun jeton ne bouge sur cette scène",
+      "CombatTitle": "Figé par le combat",
+      "CombatSub": "Reprise automatique à la fin du combat",
+      "Freeze": "Tout figer",
+      "Resume": "Relancer",
+      "NotLeader": "Un autre MJ connecté donne les ordres de mouvement : les états affichés ici peuvent être incomplets."
+    },
+    "Status": {
+      "Incomplete": "Incomplète",
+      "Done": "Arrivée",
+      "Blocked": "Bloquée",
+      "Stopped": "Arrêtée",
+      "NoToken": "Sans jeton",
+      "Combat": "Combat",
+      "Frozen": "Figée",
+      "Waiting": "Attend",
+      "Paused": "En pause",
+      "PausedFor": "Pause {n} s",
+      "Moving": "En marche"
+    },
+    "Mode": {
+      "loop": "Boucle",
+      "pingpong": "Aller-retour",
+      "once": "Une fois",
+      "loopHint": "Après le dernier point, le jeton revient au premier et recommence.",
+      "pingpongHint": "Arrivé au bout, le jeton refait le chemin à l'envers, sans fin.",
+      "onceHint": "Le jeton parcourt le chemin une fois et s'arrête au dernier point."
+    },
+    "Panel": {
+      "NoScene": "Aucune scène affichée.",
+      "Patrols": "Patrouilles de la scène",
+      "Empty": "Aucune patrouille sur cette scène.",
+      "Trace": "Tracer une patrouille",
+      "AllPatrols": "Toutes les patrouilles",
+      "Roadmap": "Bientôt : « aller à » en contournant les murs (v0.2), portes (v0.3), errance et routines (v0.4)."
+    },
+    "Patrol": {
+      "DefaultName": "Patrouille {n}",
+      "Name": "Nom",
+      "Color": "Couleur du chemin",
+      "PointsOne": "{n} point",
+      "PointsMany": "{n} points",
+      "NoToken": "aucun jeton",
+      "VisibleShort": "visible des joueurs",
+      "CrossesWall": "Traverse un mur",
+      "StartNamed": "Lancer « {name} »",
+      "StopNamed": "Arrêter « {name} »",
+      "Start": "Lancer",
+      "Stop": "Arrêter",
+      "Restart": "Relancer depuis le début",
+      "Reset": "Remettre au premier point",
+      "Route": "Parcours",
+      "Speed": "Vitesse",
+      "Tokens": "Jetons",
+      "MissingToken": "Jeton supprimé",
+      "Leader": "en tête",
+      "Follower": "suit",
+      "RemoveToken": "Retirer {name} de la patrouille",
+      "RemoveTokenShort": "Retirer de la patrouille",
+      "NoTokenWarn": "Aucun jeton : cette patrouille ne fera bouger personne.",
+      "AddToken": "Ajouter un jeton",
+      "ChooseToken": "Choisir un jeton de la scène…",
+      "AddControlled": "Ajouter les jetons sélectionnés",
+      "FileHint": "Plusieurs jetons marchent en file, à une case d'écart, dans l'ordre de la liste.",
+      "Points": "Points de passage",
+      "AddPoints": "+ Ajouter des points",
+      "Pause": "Pause",
+      "PauseAt": "Pause au point {n}, en secondes",
+      "Wall": "mur",
+      "SegmentWall": "Le segment qui part de ce point traverse un mur",
+      "RemovePoint": "Supprimer le point {n}",
+      "RemovePointShort": "Supprimer ce point",
+      "DragHint": "Glisse un point sur la carte pour le déplacer (outil Sélectionner).",
+      "WallAlert": "Un segment traverse un mur. En v0.1, le jeton s'arrête contre lui et la patrouille s'interrompt ; le contournement automatique arrive en v0.2.",
+      "Options": "Options",
+      "Option": {
+        "autostart": "Démarre avec la scène",
+        "autostartHint": "Se lance quand la scène devient active.",
+        "wait": "Attend si la route est bloquée",
+        "waitHint": "Patiente si un autre jeton occupe le point suivant.",
+        "visible": "Chemin visible des joueurs",
+        "visibleHint": "Sinon, seul le MJ voit le tracé."
+      },
+      "Delete": "Supprimer cette patrouille",
+      "DeleteConfirm": "Supprimer la patrouille « {name} » ? Les jetons restent où ils sont."
+    },
+    "Draft": {
+      "Title": "Nouvelle patrouille",
+      "AppendTitle": "Ajouter des points à « {name} »",
+      "Help": "Clique sur la carte pour poser chaque point (aimanté au centre de la case). Clic droit : retirer le dernier. Entrée : terminer. Échap : annuler.",
+      "One": "point posé",
+      "Many": "points posés",
+      "Undo": "Retirer le dernier",
+      "WallWarn": "Un segment traverse un mur : le jeton s'y arrêtera. Ajoute un point pour passer par une porte.",
+      "Finish": "Terminer",
+      "Cancel": "Annuler"
+    },
+    "Settings": {
+      "Title": "Réglages d'Errant",
+      "Back": "Retour aux patrouilles",
+      "defaultSpeed": {
+        "Name": "Vitesse par défaut",
+        "Hint": "Vitesse des nouvelles patrouilles, en cases par seconde."
+      },
+      "gmPaths": {
+        "Name": "Afficher les tracés au MJ",
+        "Hint": "Quand la barre ou le panneau d'Errant est ouvert."
+      },
+      "combatFreeze": {
+        "Name": "Se figer pendant les combats",
+        "Hint": "Tout s'arrête au début d'un combat sur la scène et reprend à la fin."
+      },
+      "autoRotate": {
+        "Name": "Tourner le jeton dans le sens de la marche",
+        "Hint": "Le jeton fait face à la direction de son déplacement."
+      },
+      "resume": {
+        "Name": "Reprendre où il s'était arrêté",
+        "Hint": "Après un rechargement, chaque patrouille repart vers son prochain point au lieu du premier."
+      }
+    },
+    "Bridge": {
+      "Title": "Modules reliés",
+      "Intro": "D'autres modules pourront donner des ordres à Errant par son API. Rien n'est actif en v0.1.",
+      "Later": "plus tard",
+      "otium": {
+        "Name": "Otium",
+        "Use": "Clients et serveurs qui circulent pendant le service"
+      },
+      "tellus": {
+        "Name": "Tellus",
+        "Use": "Trajets qui suivent les lieux et l'écosystème"
+      },
+      "palisade": {
+        "Name": "Palisade",
+        "Use": "Murs et portes pris en compte (v0.3)"
+      }
+    },
+    "Notify": {
+      "Created": "Patrouille créée. Ajoute-lui un jeton, puis lance-la.",
+      "PointsAdded": "Points ajoutés : {n}.",
+      "Blocked": "« {name} » s'est arrêtée : le jeton n'a pas atteint le point {n} (mur, porte fermée ou déplacement manuel).",
+      "NeedToken": "Ajoute d'abord un jeton à cette patrouille.",
+      "NeedPoints": "Il faut au moins deux points pour lancer une patrouille.",
+      "NoControlled": "Aucun jeton sélectionné sur la scène.",
+      "TokenTaken": "{token} est déjà dans « {name} ».",
+      "Frozen": "Tous les déplacements sont figés.",
+      "Resumed": "Les patrouilles reprennent.",
+      "Reset": "Retour au premier point."
+    }
+  }
+}
