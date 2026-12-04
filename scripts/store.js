@@ -8,6 +8,7 @@
  * Les flags de scène se synchronisent seuls chez tous les clients : pas besoin de socket.
  */
 
+import { routeBetween } from "./pathfinding.js";
 import { MODULE_ID, FLAG_PATROLS, FLAG_PLAYING, PATROL_DEFAULTS, COLORS, MODES, MAX_PAUSE, SPEED_MIN, SPEED_MAX, setting } from "./constants.js";
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -139,13 +140,23 @@ export function crossesWall(a, b) {
   }
 }
 
-/** Indices des segments d'une patrouille qui traversent un mur (i = segment du point i au suivant). */
-export function blockedSegments(patrol, scene = canvas?.scene) {
-  if (!scene || scene.id !== canvas?.scene?.id) return [];
+/** Segments d'une patrouille (i = du point i au suivant ; la boucle ferme du dernier au premier). */
+export function segments(patrol) {
   const pts = patrol.points;
   const out = [];
-  for (let i = 0; i < pts.length - 1; i++) if (crossesWall(pts[i], pts[i + 1])) out.push(i);
+  for (let i = 0; i < pts.length - 1; i++) out.push({ i, a: pts[i], b: pts[i + 1], closing: false });
   const n = pts.length;
-  if (patrol.mode === "loop" && n > 2 && crossesWall(pts[n - 1], pts[0])) out.push(n - 1);
+  if (patrol.mode === "loop" && n > 2) out.push({ i: n - 1, a: pts[n - 1], b: pts[0], closing: true });
   return out;
+}
+
+/**
+ * Indices des segments injoignables : un mur les coupe et aucun détour n'existe
+ * (depuis la v0.2, un mur qu'on peut contourner n'est plus un problème).
+ */
+export function blockedSegments(patrol, scene = canvas?.scene) {
+  if (!scene || scene.id !== canvas?.scene?.id) return [];
+  return segments(patrol)
+    .filter(({ a, b }) => crossesWall(a, b) && !routeBetween(a, b))
+    .map(({ i }) => i);
 }

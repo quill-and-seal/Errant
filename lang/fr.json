@@ -51,7 +51,11 @@
       "Empty": "Aucune patrouille sur cette scène.",
       "Trace": "Tracer une patrouille",
       "AllPatrols": "Toutes les patrouilles",
-      "Roadmap": "Bientôt : « aller à » en contournant les murs (v0.2), portes (v0.3), errance et routines (v0.4)."
+      "Roadmap": "Bientôt : portes (v0.3), errance et routines (v0.4).",
+      "Follows": "Jetons qui en suivent d'autres",
+      "FollowRow": "<strong>{follower}</strong> suit {target}",
+      "Unfollow": "{name} arrête de suivre",
+      "KeysHint": "Sélectionne des jetons, survole un endroit et appuie sur <kbd>{goto}</kbd> : ils y vont en contournant les murs, en file. Survole un jeton et appuie sur <kbd>{follow}</kbd> : ils le suivent. <kbd>{follow}</kbd> sans jeton survolé : ils arrêtent."
     },
     "Patrol": {
       "DefaultName": "Patrouille {n}",
@@ -61,7 +65,7 @@
       "PointsMany": "{n} points",
       "NoToken": "aucun jeton",
       "VisibleShort": "visible des joueurs",
-      "CrossesWall": "Traverse un mur",
+      "CrossesWall": "Point injoignable",
       "StartNamed": "Lancer « {name} »",
       "StopNamed": "Arrêter « {name} »",
       "Start": "Lancer",
@@ -85,12 +89,12 @@
       "AddPoints": "+ Ajouter des points",
       "Pause": "Pause",
       "PauseAt": "Pause au point {n}, en secondes",
-      "Wall": "mur",
-      "SegmentWall": "Le segment qui part de ce point traverse un mur",
+      "Wall": "injoignable",
+      "SegmentWall": "Aucun chemin ne mène de ce point au suivant",
       "RemovePoint": "Supprimer le point {n}",
       "RemovePointShort": "Supprimer ce point",
       "DragHint": "Glisse un point sur la carte pour le déplacer (outil Sélectionner).",
-      "WallAlert": "Un segment traverse un mur. En v0.1, le jeton s'arrête contre lui et la patrouille s'interrompt ; le contournement automatique arrive en v0.2.",
+      "WallAlert": "Un point est injoignable : un mur coupe la route et aucun détour n'existe (pièce fermée, porte close). La patrouille s'arrêtera là. Les murs qu'on peut contourner ne posent plus de problème.",
       "Options": "Options",
       "Option": {
         "autostart": "Démarre avec la scène",
@@ -110,7 +114,7 @@
       "One": "point posé",
       "Many": "points posés",
       "Undo": "Retirer le dernier",
-      "WallWarn": "Un segment traverse un mur : le jeton s'y arrêtera. Ajoute un point pour passer par une porte.",
+      "WallWarn": "Ce point est injoignable : aucun détour ne contourne le mur. Déplace-le ou ouvre une porte.",
       "Finish": "Terminer",
       "Cancel": "Annuler"
     },
@@ -136,11 +140,19 @@
       "resume": {
         "Name": "Reprendre où il s'était arrêté",
         "Hint": "Après un rechargement, chaque patrouille repart vers son prochain point au lieu du premier."
+      },
+      "gotoSpeed": {
+        "Name": "Vitesse d'« aller à » et du suivi",
+        "Hint": "Vitesse des jetons envoyés avec « aller à » ou qui en suivent un autre, en cases par seconde."
+      },
+      "playerMoves": {
+        "Name": "« Aller à » et « Suivre » pour les joueurs",
+        "Hint": "Les joueurs peuvent s'en servir sur leurs propres jetons."
       }
     },
     "Bridge": {
       "Title": "Modules reliés",
-      "Intro": "D'autres modules pourront donner des ordres à Errant par son API. Rien n'est actif en v0.1.",
+      "Intro": "D'autres modules pourront donner des ordres à Errant par son API. Rien n'est encore actif.",
       "Later": "plus tard",
       "otium": {
         "Name": "Otium",
@@ -158,14 +170,28 @@
     "Notify": {
       "Created": "Patrouille créée. Ajoute-lui un jeton, puis lance-la.",
       "PointsAdded": "Points ajoutés : {n}.",
-      "Blocked": "« {name} » s'est arrêtée : le jeton n'a pas atteint le point {n} (mur, porte fermée ou déplacement manuel).",
+      "Blocked": "« {name} » s'est arrêtée : le jeton n'a pas atteint le point {n} (aucun chemin, porte fermée ou déplacement manuel).",
       "NeedToken": "Ajoute d'abord un jeton à cette patrouille.",
       "NeedPoints": "Il faut au moins deux points pour lancer une patrouille.",
       "NoControlled": "Aucun jeton sélectionné sur la scène.",
       "TokenTaken": "{token} est déjà dans « {name} ».",
       "Frozen": "Tous les déplacements sont figés.",
       "Resumed": "Les patrouilles reprennent.",
-      "Reset": "Retour au premier point."
+      "Reset": "Retour au premier point.",
+      "Unreachable": "{name} ne trouve aucun chemin jusque-là.",
+      "InPatrol": "{token} est en patrouille (« {name} ») : arrête-la d'abord.",
+      "Follow": "{tokens} : suit {target}.",
+      "Unfollow": "{tokens} : ne suit plus personne."
+    },
+    "Keys": {
+      "GoTo": {
+        "Name": "Errant : aller à",
+        "Hint": "Les jetons sélectionnés vont vers la case sous la souris en contournant les murs, en file."
+      },
+      "Follow": {
+        "Name": "Errant : suivre",
+        "Hint": "Les jetons sélectionnés suivent le jeton survolé. Sans jeton survolé : ils arrêtent de suivre."
+      }
     }
   }
 }

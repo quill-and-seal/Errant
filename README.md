@@ -1,6 +1,6 @@
 # Errant
 
-Déplacements automatisés des jetons pour **Foundry VTT v14**. En v0.1 : des **patrouilles** tracées par le MJ, que les jetons suivent seuls (gardes en ronde, marchande qui fait sa tournée…), synchronisées chez tous les joueurs.
+Déplacements automatisés des jetons pour **Foundry VTT v14**. Des **patrouilles** tracées par le MJ, que les jetons suivent seuls (gardes en ronde, marchande qui fait sa tournée…), et depuis la v0.2 un **« aller à »** et un **« suivre »** qui contournent les murs, pour le MJ comme pour les joueurs.
 
 Errant s'appuie sur l'API de mouvement de Foundry v14 : il décide où vont les jetons, Foundry les y emmène et anime le trajet chez tout le monde.
 
@@ -30,18 +30,28 @@ https://github.com/quill-and-seal/Errant/releases/latest/download/module.json
 - **Options** : démarre quand la scène devient active, attend si un autre jeton occupe le point suivant, chemin visible des joueurs.
 - Avec l'outil **Sélectionner**, clic sur un chemin pour l'ouvrir ; sur la patrouille ouverte, **glisse un point** pour le déplacer.
 
+### Aller à et suivre (v0.2)
+
+- **Aller à** : sélectionne un ou plusieurs jetons, survole la destination et appuie sur **G**. Ils y vont en contournant les murs et les portes fermées.
+- **Ordre de marche** : à plusieurs, ils marchent en file dans l'ordre où tu les as sélectionnés, à une case d'écart. Le premier sélectionné mène.
+- **Suivre** : sélectionne des jetons, survole celui à suivre et appuie sur **F**. Ils le rejoignent en file chaque fois qu'il s'arrête. **F** sans jeton survolé : ils arrêtent de suivre. Le panneau du MJ liste qui suit qui, avec un bouton pour défaire chaque lien.
+- Les touches se changent dans **Configurer les contrôles**. Les joueurs peuvent s'en servir sur leurs propres jetons, sauf si le MJ le désactive.
+
 ### Toute la scène
 
 - **Tout figer / Relancer** en haut du panneau : arrête ou reprend tous les déplacements de la scène.
 - **Combat** : au début d'un combat sur la scène, tout se fige ; à la fin, tout reprend (réglable).
+- Les suiveurs se figent aussi ; « aller à » reste toujours possible.
 
 ### Ce que voient les joueurs
 
-Les jetons qui marchent, et seulement les chemins marqués « visibles des joueurs ». Ils n'ont pas d'outil en v0.1 ; l'« aller à » sur leur propre jeton arrive en v0.2.
+Les jetons qui marchent, et seulement les chemins marqués « visibles des joueurs ». Ils ont « aller à » et « suivre » sur leurs propres jetons.
 
 ### Murs
 
-En v0.1, Errant ne contourne pas les obstacles : un segment qui traverse un mur est signalé en orange, et si le jeton ne peut pas atteindre un point, la patrouille s'arrête et le MJ est prévenu. Le contournement automatique arrive en v0.2, avec la recherche de chemin de Foundry.
+Depuis la v0.2, Errant contourne les murs : il cherche un trajet case par case (grille carrée, hexagonale ou sans grille) et le jeton fait le détour. Sur le tracé, un segment coupé par un mur est dessiné par son détour. Seul un point **injoignable** (pièce fermée, porte close) reste en orange ; si le jeton ne peut pas l'atteindre, la patrouille s'arrête et le MJ est prévenu.
+
+Les murs ne sont connus que sur la scène affichée : une patrouille qui tourne sur la scène active pendant que le MJ en regarde une autre marche en ligne droite, comme en v0.1.
 
 ### Plusieurs MJ
 
@@ -49,7 +59,7 @@ Seul le **MJ actif** (celui que Foundry désigne) donne les ordres de mouvement,
 
 ## Réglages
 
-Dans le panneau (roue dentée) ou dans les réglages du module : vitesse par défaut, tracés visibles du MJ, arrêt en combat, rotation des jetons dans le sens de la marche, reprise après rechargement.
+Dans le panneau (roue dentée) ou dans les réglages du module : vitesse par défaut des patrouilles, vitesse d'« aller à » et du suivi, tracés visibles du MJ, arrêt en combat, rotation des jetons dans le sens de la marche, reprise après rechargement, « aller à » et « suivre » pour les joueurs.
 
 ## API
 
@@ -68,6 +78,11 @@ errant.freeze(scene);                     // unfreeze, isFrozen, isPlaying
 
 // Déplacer un jeton le long de points (centres de case) avec le moteur d'Errant — chez un MJ
 await errant.moveToken(token, [{ x: 1250, y: 850 }, { x: 1450, y: 850 }], { speed: 2 });
+
+// v0.2 — aller quelque part en contournant les murs, en file derrière le premier
+await errant.goTo([leader, follower], { x: 2050, y: 1250 }, { speed: 3 });
+errant.findPath(from, to);                // trajet sans le départ, ou null si injoignable
+await errant.follow([garde], capitaine);  // unfollow, getFollowTarget, getFollowLinks
 ```
 
 Hooks : `errantArrive` (`{ scene, patrol, index, token }`, quand un meneur atteint un point) et `errantStatus` (état d'une patrouille modifié).

@@ -6,17 +6,31 @@
 import { MODULE_ID, MODES, SPEED_MIN, SPEED_MAX, MAX_PAUSE, t, esc, setting } from "./constants.js";
 import { getPatrols, getPatrol, updatePatrol, deletePatrol, patrolOfToken, isPlaying, setPlaying, inCombat, blockedSegments, crossesWall } from "./store.js";
 import { engine } from "./engine.js";
+import { followLinks, setFollow } from "./movement.js";
+import { routeBetween } from "./pathfinding.js";
 import { uiState, changed, selectPatrol, startDraft, undoDraftPoint, cancelDraft, finishDraft, draftMinimum } from "./ui-state.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 
 const ICON = { play: "fa-solid fa-play", pause: "fa-solid fa-pause" };
 const MODE_ICON = { loop: "fa-solid fa-repeat", pingpong: "fa-solid fa-right-left", once: "fa-solid fa-arrow-right-long" };
-const SETTING_TOGGLES = ["gmPaths", "combatFreeze", "autoRotate", "resume"];
+const SETTING_TOGGLES = ["gmPaths", "combatFreeze", "autoRotate", "resume", "playerMoves"];
 const BRIDGES = ["otium", "tellus", "palisade"];
 
 const fmt = (n) => String(n).replace(".", game.i18n.lang === "fr" ? "," : ".");
 const speedLabel = (n) => t(n > 1 ? "Speed.Many" : "Speed.One", { n: fmt(n) });
+
+/** Touche affectée à une action d'Errant, telle que l'affiche Foundry (« G » par défaut). */
+function keyLabel(action) {
+  try {
+    const binding = game.keybindings.get(MODULE_ID, action)?.[0];
+    if (!binding) return "—";
+    const KM = foundry.helpers?.interaction?.KeyboardManager ?? globalThis.KeyboardManager;
+    return KM?.getKeycodeDisplayString?.(binding.key) ?? binding.key.replace(/^Key/, "");
+  } catch {
+    return "—";
+  }
+}
 
 /** Statut affiché d'une patrouille : [clé, classe]. */
 function statusOf(patrol, scene) {
@@ -65,6 +79,7 @@ export class ErrantPanel extends ApplicationV2 {
       removeToken: ErrantPanel.#onRemoveToken,
       addControlled: ErrantPanel.#onAddControlled,
       removePoint: ErrantPanel.#onRemovePoint,
+      unfollow: ErrantPanel.#onUnfollow,
       toggle: ErrantPanel.#onToggle,
       toggleSetting: ErrantPanel.#onToggleSetting,
       delete: ErrantPanel.#onDelete
@@ -131,6 +146,11 @@ export class ErrantPanel extends ApplicationV2 {
       if (out) out.textContent = speedLabel(Number(e.target.value));
     });
     root.querySelector("[name=defaultSpeed]")?.addEventListener("change", (e) => game.settings.set(MODULE_ID, "defaultSpeed", Number(e.target.value)));
+    root.querySelector("[name=gotoSpeed]")?.addEventListener("input", (e) => {
+      const out = root.querySelector("[data-goto-speed-out]");
+      if (out) out.textContent = speedLabel(Number(e.target.value));
+    });
+    root.querySelector("[name=gotoSpeed]")?.addEventListener("change", (e) => game.settings.set(MODULE_ID, "gotoSpeed", Number(e.target.value)));
   }
 
   #html() {
@@ -199,7 +219,24 @@ export class ErrantPanel extends ApplicationV2 {
     return `<h2>${t("Panel.Patrols")}</h2>
       ${patrols.length ? `<ul class="errant-list">${items}</ul>` : `<p class="errant-empty">${t("Panel.Empty")}</p>`}
       <button type="button" class="errant-primary" data-action="trace"><i class="fa-solid fa-pen"></i> ${t("Panel.Trace")}</button>
+      ${this.#followHtml(scene)}
       <p class="errant-roadmap"><i class="fa-solid fa-compass"></i> ${t("Panel.Roadmap")}</p>`;
+  }
+
+  /** Liens « suit » de la scène, et rappel des touches. */
+  #followHtml(scene) {
+    const keys = `<p class="errant-hint">${t("Panel.KeysHint", { goto: esc(keyLabel("goto")), follow: esc(keyLabel("follow")) })}</p>`;
+    const links = followLinks(scene);
+    if (!links.length) return `<h2>${t("Panel.Follows")}</h2>${keys}`;
+    const rows = links
+      .map(({ follower, target }) => {
+        const label = t("Panel.FollowRow", { follower: esc(follower.name), target: esc(target.name) });
+        const stop = t("Panel.Unfollow", { name: follower.name });
+        return `<li class="errant-row"><i class="fa-solid fa-shoe-prints"></i><span class="errant-grow">${label}</span>
+          <button type="button" class="errant-icon" data-action="unfollow" data-token="${follower.id}" aria-label="${esc(stop)}" data-tooltip="${esc(stop)}"><i class="fa-solid fa-xmark"></i></button></li>`;
+      })
+      .join("");
+    return `<h2>${t("Panel.Follows")}</h2><ul class="errant-rows">${rows}</ul>${keys}`;
   }
 
   #statusText(patrol, key) {
@@ -295,7 +332,7 @@ export class ErrantPanel extends ApplicationV2 {
     const base = target?.points.length ? [target.points[target.points.length - 1]] : [];
     const pts = [...base, ...draft.points];
     let warn = false;
-    for (let i = 0; i < pts.length - 1; i++) if (crossesWall(pts[i], pts[i + 1])) warn = true;
+    for (let i = 0; i < pts.length - 1; i++) if (crossesWall(pts[i], pts[i + 1]) && !routeBetween(pts[i], pts[i + 1])) warn = true;
     const cant = n < draftMinimum();
     return `<h2>${target ? t("Draft.AppendTitle", { name: esc(target.name) }) : t("Draft.Title")}</h2>
       <p class="errant-hint">${t("Draft.Help")}</p>
@@ -310,6 +347,7 @@ export class ErrantPanel extends ApplicationV2 {
 
   #settingsHtml() {
     const speed = setting("defaultSpeed");
+    const gotoSpeed = setting("gotoSpeed");
     const toggles = SETTING_TOGGLES.map((key) => {
       const on = !!setting(key);
       return `<div class="errant-toggle">
@@ -325,6 +363,9 @@ export class ErrantPanel extends ApplicationV2 {
       <label class="errant-range">${t("Settings.defaultSpeed.Name")}
         <input type="range" name="defaultSpeed" min="${SPEED_MIN}" max="${SPEED_MAX}" step="0.5" value="${speed}">
         <output data-default-speed-out>${speedLabel(speed)}</output></label>
+      <label class="errant-range">${t("Settings.gotoSpeed.Name")}
+        <input type="range" name="gotoSpeed" min="${SPEED_MIN}" max="${SPEED_MAX}" step="0.5" value="${gotoSpeed}">
+        <output data-goto-speed-out>${speedLabel(gotoSpeed)}</output></label>
       ${toggles}
       <section class="errant-box"><h3>${t("Bridge.Title")}</h3><p class="errant-hint">${t("Bridge.Intro")}</p>${bridges}</section>
       <button type="button" data-action="settings">${t("Settings.Back")}</button>`;
@@ -439,6 +480,11 @@ export class ErrantPanel extends ApplicationV2 {
     const index = Number(target.dataset.index);
     engine.progress.delete(p.id);
     return this.#update({ points: p.points.filter((q, i) => i !== index) });
+  }
+
+  static #onUnfollow(event, target) {
+    const doc = this.scene?.tokens.get(target.dataset.token);
+    if (doc) return setFollow([doc], null);
   }
 
   static #onToggle(event, target) {

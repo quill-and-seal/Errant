@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+Le déplacement intelligent.
+
+- **Aller à** : sélectionne un ou plusieurs jetons, survole la destination et appuie sur **G**. Ils y vont en **contournant les murs** (portes fermées comprises). Pour le MJ, et pour les joueurs sur leurs propres jetons (réglable).
+- **Ordre de marche** : à plusieurs, les jetons marchent en file dans l'ordre où ils ont été sélectionnés, à une case d'écart.
+- **Suivre un jeton** : sélectionne des jetons, survole celui à suivre et appuie sur **F**. Ils le rejoignent en file chaque fois qu'il s'arrête. **F** sans jeton survolé : ils arrêtent. Le panneau du MJ liste qui suit qui.
+- **Patrouilles qui contournent les obstacles** : un mur entre deux points n'arrête plus la patrouille, le jeton fait le détour. Le tracé montre le détour ; seul un point vraiment injoignable reste signalé en orange.
+- Touches modifiables dans **Configurer les contrôles** ; nouveaux réglages : vitesse d'« aller à » et du suivi, « aller à » et « suivre » pour les joueurs.
+- API : `goTo`, `findPath`, `follow`, `unfollow`, `getFollowTarget`, `getFollowLinks`.
+
 ## 0.1.0
 
 Première version : le socle et les patrouilles.

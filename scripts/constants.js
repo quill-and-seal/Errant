@@ -13,6 +13,9 @@ export const FLAG_PLAYING = "playing";
 /** Flag de jeton : progression d'un meneur de patrouille (pour reprendre après un rechargement). */
 export const FLAG_PROGRESS = "progress";
 
+/** Flag de jeton : le jeton que celui-ci suit ({ target: id, at: horodatage }). */
+export const FLAG_FOLLOW = "follow";
+
 /** Couleurs proposées aux nouvelles patrouilles, dans l'ordre. */
 export const COLORS = ["#5cc8a8", "#e6bd5c", "#b49af0", "#f08c6a", "#7fb8f0", "#e889b8", "#9fd16a"];
 

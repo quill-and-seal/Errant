@@ -3,7 +3,8 @@
  *
  * Affichage :
  *   - MJ, barre d'Errant ouverte (ou panneau ouvert) : tous les chemins, leurs points numérotés,
- *     leurs pauses, et en orange les segments qui traversent un mur ;
+ *     leurs pauses ; un segment coupé par un mur est dessiné par son détour, et en orange
+ *     s'il n'y a aucun détour possible ;
  *   - joueurs (et MJ le reste du temps) : seulement les chemins marqués « visibles des joueurs ».
  *
  * Outils de la barre d'Errant :
@@ -18,6 +19,7 @@
 
 import { LAYER_NAME, setting } from "./constants.js";
 import { getPatrols, getPatrol, updatePatrol, snapPoint, gridSize, blockedSegments, crossesWall } from "./store.js";
+import { routeBetween } from "./pathfinding.js";
 import { openPanel } from "./panel.js";
 import { uiState, selectPatrol, addDraftPoint, undoDraftPoint, cancelDraft, finishDraft } from "./ui-state.js";
 
@@ -176,6 +178,9 @@ export function createErrantLayerClass() {
 
         const segment = (a, b, i, closing) => {
           const isBlocked = blocked.includes(i);
+          // Un mur coupe le segment mais on peut le contourner : on dessine le détour
+          const detour = !isBlocked && crossesWall(a, b) ? routeBetween(a, b) : null;
+          if (detour?.length) return this.#polyline(g, [a, ...detour], width, color, alpha, size, closing);
           g.lineStyle(isBlocked ? width * 1.4 : width, isBlocked ? WARN : color, alpha);
           if (isBlocked || closing) dashedLine(g, a, b, size * 0.25, size * 0.15);
           else g.moveTo(a.x, a.y).lineTo(b.x, b.y);
@@ -195,6 +200,19 @@ export function createErrantLayerClass() {
       }
 
       this.#drawDraft(g, size, width, radius);
+    }
+
+    /** Ligne brisée (détour autour d'un mur), avec un chevron au milieu du trajet. */
+    #polyline(g, pts, width, color, alpha, size, dashed) {
+      g.lineStyle(width, color, alpha);
+      for (let k = 1; k < pts.length; k++) {
+        if (dashed) dashedLine(g, pts[k - 1], pts[k], size * 0.25, size * 0.15);
+        else g.moveTo(pts[k - 1].x, pts[k - 1].y).lineTo(pts[k].x, pts[k].y);
+      }
+      // Sur une grille, le détour avance case par case : le chevron se règle sur la longueur du tronçon
+      const k = Math.floor((pts.length - 2) / 2);
+      const len = Math.hypot(pts[k + 1].x - pts[k].x, pts[k + 1].y - pts[k].y);
+      this.#chevron(g, pts[k], pts[k + 1], color, alpha, Math.min(size, len / 1.8));
     }
 
     #chevron(g, a, b, color, alpha, size) {
@@ -234,7 +252,13 @@ export function createErrantLayerClass() {
       const base = target?.points.length ? [target.points[target.points.length - 1]] : [];
       const pts = [...base, ...draft.points];
       for (let i = 0; i < pts.length - 1; i++) {
-        const blocked = crossesWall(pts[i], pts[i + 1]);
+        const walled = crossesWall(pts[i], pts[i + 1]);
+        const detour = walled ? routeBetween(pts[i], pts[i + 1]) : null;
+        if (detour?.length) {
+          this.#polyline(g, [pts[i], ...detour], width, ACCENT, 1, size, false);
+          continue;
+        }
+        const blocked = walled;
         g.lineStyle(blocked ? width * 1.4 : width, blocked ? WARN : ACCENT, 1);
         if (blocked) dashedLine(g, pts[i], pts[i + 1], size * 0.25, size * 0.15);
         else g.moveTo(pts[i].x, pts[i].y).lineTo(pts[i + 1].x, pts[i + 1].y);

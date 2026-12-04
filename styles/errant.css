@@ -467,3 +467,17 @@
   border: 1px solid var(--errant-line);
   border-radius: 10px;
 }
+
+/* Touches (« aller à », « suivre ») */
+.errant-panel kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+  opacity: 0.9;
+}
