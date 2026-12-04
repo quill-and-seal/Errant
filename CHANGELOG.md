@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+Les portes.
+
+- **Ouvrir au passage** : patrouilles, « aller à » et suiveurs passent par les portes fermées. Le meneur s'arrête devant, l'ouvre, et le groupe passe.
+- **Refermer derrière soi** : la porte se referme quand tout le groupe l'a franchie (sauf si quelqu'un se tient dans l'embrasure).
+- **Porte verrouillée** : on ne l'ouvre jamais, le jeton fait un détour ; s'il n'y en a pas, le point est injoignable.
+- **Portes secrètes** : réservées aux jetons déplacés par le MJ, et seulement si le réglage est activé (désactivé par défaut).
+- Le tracé des patrouilles marque d'un losange chaque porte à ouvrir.
+- **Palisade** : ses murs, grilles et portes sont pris en compte ; ses barreaux cachés, qui ne bloquent que la lumière, ne gênent pas les déplacements.
+- Nouveaux réglages : ouvrir les portes au passage, les refermer derrière soi, portes secrètes pour les PNJ.
+- Les joueurs ouvrent les portes avec leurs propres droits : une porte qu'ils ne peuvent pas ouvrir arrête leur jeton devant.
+
 ## 0.2.0
 
 Le déplacement intelligent.

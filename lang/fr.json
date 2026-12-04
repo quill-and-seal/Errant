@@ -51,7 +51,7 @@
       "Empty": "Aucune patrouille sur cette scène.",
       "Trace": "Tracer une patrouille",
       "AllPatrols": "Toutes les patrouilles",
-      "Roadmap": "Bientôt : portes (v0.3), errance et routines (v0.4).",
+      "Roadmap": "Bientôt : errance dans une Région, routines selon l'heure, réactions quand un PNJ voit un joueur (v0.4).",
       "Follows": "Jetons qui en suivent d'autres",
       "FollowRow": "<strong>{follower}</strong> suit {target}",
       "Unfollow": "{name} arrête de suivre",
@@ -94,7 +94,7 @@
       "RemovePoint": "Supprimer le point {n}",
       "RemovePointShort": "Supprimer ce point",
       "DragHint": "Glisse un point sur la carte pour le déplacer (outil Sélectionner).",
-      "WallAlert": "Un point est injoignable : un mur coupe la route et aucun détour n'existe (pièce fermée, porte close). La patrouille s'arrêtera là. Les murs qu'on peut contourner ne posent plus de problème.",
+      "WallAlert": "Un point est injoignable : un mur coupe la route et aucun détour n'existe (pièce fermée, porte verrouillée). La patrouille s'arrêtera là. Les murs qu'on peut contourner et les portes qu'on peut ouvrir ne posent pas de problème.",
       "Options": "Options",
       "Option": {
         "autostart": "Démarre avec la scène",
@@ -114,7 +114,7 @@
       "One": "point posé",
       "Many": "points posés",
       "Undo": "Retirer le dernier",
-      "WallWarn": "Ce point est injoignable : aucun détour ne contourne le mur. Déplace-le ou ouvre une porte.",
+      "WallWarn": "Ce point est injoignable : aucun détour ni porte ouvrable. Déplace-le ou déverrouille une porte.",
       "Finish": "Terminer",
       "Cancel": "Annuler"
     },
@@ -148,11 +148,23 @@
       "playerMoves": {
         "Name": "« Aller à » et « Suivre » pour les joueurs",
         "Hint": "Les joueurs peuvent s'en servir sur leurs propres jetons."
+      },
+      "useDoors": {
+        "Name": "Ouvrir les portes au passage",
+        "Hint": "Les jetons passent par les portes fermées (pas les portes verrouillées, qu'ils contournent)."
+      },
+      "closeDoors": {
+        "Name": "Refermer les portes derrière soi",
+        "Hint": "Une porte ouverte au passage est refermée quand tout le groupe l'a franchie."
+      },
+      "secretDoors": {
+        "Name": "Les PNJ connaissent les portes secrètes",
+        "Hint": "Les jetons déplacés par le MJ passent aussi par les portes secrètes. Jamais ceux des joueurs."
       }
     },
     "Bridge": {
       "Title": "Modules reliés",
-      "Intro": "D'autres modules pourront donner des ordres à Errant par son API. Rien n'est encore actif.",
+      "Intro": "D'autres modules pourront donner des ordres à Errant par son API. Les murs de Palisade sont déjà pris en compte.",
       "Later": "plus tard",
       "otium": {
         "Name": "Otium",
@@ -164,13 +176,14 @@
       },
       "palisade": {
         "Name": "Palisade",
-        "Use": "Murs et portes pris en compte (v0.3)"
-      }
+        "Use": "Murs, grilles et portes pris en compte (v0.3)"
+      },
+      "Ready": "pris en charge"
     },
     "Notify": {
       "Created": "Patrouille créée. Ajoute-lui un jeton, puis lance-la.",
       "PointsAdded": "Points ajoutés : {n}.",
-      "Blocked": "« {name} » s'est arrêtée : le jeton n'a pas atteint le point {n} (aucun chemin, porte fermée ou déplacement manuel).",
+      "Blocked": "« {name} » s'est arrêtée : le jeton n'a pas atteint le point {n} (aucun chemin, porte verrouillée ou déplacement manuel).",
       "NeedToken": "Ajoute d'abord un jeton à cette patrouille.",
       "NeedPoints": "Il faut au moins deux points pour lancer une patrouille.",
       "NoControlled": "Aucun jeton sélectionné sur la scène.",

@@ -117,7 +117,7 @@ export class Trail {
 class Runner {
   stopped = false;
   sleeper = null;
-  trail = null;
+  convoy = null;
 
   constructor(engine, scene, patrolId, signature) {
     this.engine = engine;
@@ -176,7 +176,7 @@ class Runner {
 
     let { index, dir } = this.engine.loadProgress(patrol, this.scene);
     if (index >= patrol.points.length) index = 0;
-    this.trail = new Trail(tokenCenter(first));
+    this.convoy = new Convoy(this.scene, { speed: patrol.speed, stopped: () => this.stopped, wait: (ms) => this.wait(ms) });
 
     while (!this.stopped) {
       patrol = this.patrol;
@@ -227,44 +227,162 @@ class Runner {
   }
 
   /**
-   * Le meneur va jusqu'au point en contournant les murs ; les suivants avancent d'autant sur sa
-   * trace, une case derrière. Faux si le point est injoignable ou n'a pas été atteint.
+   * Le meneur va jusqu'au point en contournant les murs (et en ouvrant les portes) ; les suivants
+   * avancent d'autant sur sa trace, une case derrière. Faux si le point est injoignable ou n'a
+   * pas été atteint.
    */
   async leg(patrol, docs, target) {
-    const size = gridSize(this.scene);
+    const route = findPath(tokenCenter(docs[0]), target, { token: docs[0], scene: this.scene });
+    if (!route) return false;
+    this.convoy.speed = patrol.speed;
+    return this.convoy.go(docs, route);
+  }
+}
+
+/* -------------------------------------------- */
+/*  Un groupe en marche (meneur + file)         */
+/* -------------------------------------------- */
+
+const doorStates = () => CONST.WALL_DOOR_STATES ?? { CLOSED: 0, OPEN: 1, LOCKED: 2 };
+
+/**
+ * Fait marcher un groupe : le meneur suit un trajet, les suivants marchent sur sa trace à une
+ * case d'écart chacun (un suiveur loin de la trace la rejoint d'abord en contournant les murs).
+ *
+ * Portes (v0.3) : le trajet est découpé à chaque porte fermée. Le meneur s'arrête devant,
+ * l'ouvre, puis repart. Une fois que tout le groupe est passé, la porte est refermée
+ * (réglage « closeDoors »). La trace est gardée d'un trajet à l'autre (patrouilles).
+ */
+export class Convoy {
+  trail = null;
+  /** Portes ouvertes par le groupe, à refermer : { id, s (abscisse sur la trace) } */
+  pending = [];
+
+  /**
+   * @param {Scene} scene
+   * @param {{speed?: number, stopped?: () => boolean, wait?: (ms:number) => Promise<boolean>}} [options]
+   */
+  constructor(scene, { speed = 1.5, stopped = () => false, wait = (ms) => sleep(ms) } = {}) {
+    this.scene = scene;
+    this.speed = speed;
+    this.stopped = stopped;
+    this.wait = wait;
+  }
+
+  get size() {
+    return gridSize(this.scene);
+  }
+
+  /** Le groupe suit `route` (points sans le départ, avec `doors` aux passages de porte). */
+  async go(docs, route) {
+    const leader = docs[0];
+    if (!leader) return false;
+    this.trail ??= new Trail(tokenCenter(leader));
+    let chunk = [];
+    for (const p of route) {
+      if (p.doors?.length) {
+        if (chunk.length && !(await this.#advance(docs, chunk))) return false;
+        chunk = [];
+        const here = tokenCenter(leader);
+        if (!(await this.#open(p.doors))) return false;
+        const s = this.trail.end + dist(here, p) / 2;
+        for (const id of p.doors) if (!this.pending.some((d) => d.id === id)) this.pending.push({ id, s });
+      }
+      chunk.push(p);
+    }
+    if (chunk.length && !(await this.#advance(docs, chunk))) return false;
+    return true;
+  }
+
+  /** Ouvre des portes avant de les passer. Faux si l'une est verrouillée ou ne s'ouvre pas. */
+  async #open(ids) {
+    const { CLOSED, OPEN } = doorStates();
+    let opened = false;
+    for (const id of ids) {
+      const wall = this.scene.walls.get(id);
+      if (!wall) continue;
+      if (wall.ds === OPEN) continue;
+      if (wall.ds !== CLOSED) return false; // verrouillée entre-temps
+      try {
+        await wall.update({ ds: OPEN });
+        opened = true;
+      } catch (err) {
+        warn("porte impossible à ouvrir", id, err);
+        return false;
+      }
+    }
+    // Laisser le temps à la porte de s'ouvrir chez tout le monde
+    if (opened && !(await this.wait(300))) return false;
+    return !this.stopped();
+  }
+
+  /** Un tronçon sans porte fermée. */
+  async #advance(docs, pts) {
+    const size = this.size;
     const leader = docs[0];
     const from = tokenCenter(leader);
-    const route = findPath(from, target, { token: leader, scene: this.scene });
-    if (!route) return false;
-    const len = pathLength([from, ...route]);
+    const trail = this.trail;
     const t0 = Date.now();
 
-    this.trail.push(from);
-    const sStart = this.trail.end;
-    for (const p of route) this.trail.push(p);
-    const sEnd = this.trail.end;
+    trail.push(from);
+    const sStart = trail.end;
+    for (const p of pts) trail.push(p);
+    const sEnd = trail.end;
 
-    const moves = [moveAlong(leader, subdivide([from, ...route], size), { speed: patrol.speed })];
+    const moves = [moveAlong(leader, subdivide([from, ...pts], size), { speed: this.speed })];
     docs.slice(1).forEach((doc, i) => {
       const gap = (i + 1) * size;
       const s1 = sEnd - gap;
-      if (s1 <= this.trail.start) return; // pas encore sa place sur la trace : il attend
-      const s0 = Math.max(this.trail.start, sStart - gap);
-      const path = [tokenCenter(doc), ...this.trail.slice(s0, s1)];
-      moves.push(moveAlong(doc, subdivide(path, size), { speed: patrol.speed }));
+      if (s1 <= trail.start) return; // pas encore sa place sur la trace : il attend
+      const s0 = Math.max(trail.start, sStart - gap);
+      const here = tokenCenter(doc);
+      const entry = trail.at(s0);
+      let lead = [here];
+      if (dist(here, entry) > size * 0.6) {
+        // Loin de la trace : il la rejoint en contournant les murs, sans ouvrir de porte
+        const join = findPath(here, entry, { token: doc, scene: this.scene, doors: false });
+        if (join?.length) lead = [here, ...join.slice(0, -1)];
+      }
+      const path = [...lead, ...trail.slice(s0, s1)];
+      moves.push(moveAlong(doc, subdivide(path, size), { speed: this.speed }));
     });
 
     const results = await Promise.all(moves);
-    if (this.stopped) return false;
+    if (this.stopped()) return false;
 
     // Laisser l'animation finir même si Foundry a répondu avant
-    const expected = (len / (patrol.speed * size)) * 1000;
+    const expected = (pathLength([from, ...pts]) / (this.speed * size)) * 1000;
     const rest = expected - (Date.now() - t0);
     if (rest > 50 && !(await this.wait(rest))) return false;
 
-    this.trail.prune(size * (docs.length + 1));
-    const arrived = dist(tokenCenter(leader), target) < size * 0.5;
+    trail.prune(size * (docs.length + 1));
+    await this.#closeBehind(docs);
+    const arrived = dist(tokenCenter(leader), pts[pts.length - 1]) < size * 0.5;
     return results[0] !== false && arrived;
+  }
+
+  /** Referme les portes que tout le groupe a passées (et où personne ne se tient). */
+  async #closeBehind(docs) {
+    if (!this.pending.length) return;
+    const size = this.size;
+    const lastS = this.trail.end - (docs.length - 1) * size;
+    const passed = this.pending.filter((d) => lastS > d.s + size * 0.6);
+    if (!passed.length) return;
+    this.pending = this.pending.filter((d) => !passed.includes(d));
+    if (!setting("closeDoors")) return;
+    const { OPEN, CLOSED } = doorStates();
+    for (const { id } of passed) {
+      const wall = this.scene.walls.get(id);
+      if (!wall || wall.ds !== OPEN) continue;
+      const [x0, y0, x1, y1] = wall.c;
+      const mid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+      if (this.scene.tokens.some((t) => dist(tokenCenter(t), mid) < size * 0.6)) continue; // quelqu'un dans l'embrasure
+      try {
+        await wall.update({ ds: CLOSED });
+      } catch (err) {
+        warn("porte impossible à refermer", id, err);
+      }
+    }
   }
 }
 

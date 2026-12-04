@@ -16,7 +16,7 @@ Une base de déplacement commune, puis on empile les comportements version aprè
 - Suivre un jeton, ordre de marche.
 - Patrouilles qui contournent les obstacles entre deux points.
 
-## v0.3 — Portes
+## v0.3 — Portes ✓
 
 - Ouvrir une porte au passage, la refermer derrière soi.
 - Porte verrouillée : détour.

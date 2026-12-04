@@ -202,13 +202,22 @@ export function createErrantLayerClass() {
       this.#drawDraft(g, size, width, radius);
     }
 
-    /** Ligne brisée (détour autour d'un mur), avec un chevron au milieu du trajet. */
+    /** Ligne brisée (détour autour d'un mur, passage de porte), avec un chevron au milieu du trajet. */
     #polyline(g, pts, width, color, alpha, size, dashed) {
       g.lineStyle(width, color, alpha);
+      const doors = [];
       for (let k = 1; k < pts.length; k++) {
         if (dashed) dashedLine(g, pts[k - 1], pts[k], size * 0.25, size * 0.15);
         else g.moveTo(pts[k - 1].x, pts[k - 1].y).lineTo(pts[k].x, pts[k].y);
+        if (pts[k].doors) doors.push({ x: (pts[k - 1].x + pts[k].x) / 2, y: (pts[k - 1].y + pts[k].y) / 2 });
       }
+      // Portes à ouvrir au passage : petit losange
+      const r = Math.max(6, size * 0.12);
+      for (const d of doors) {
+        g.lineStyle(2, DARK, alpha);
+        g.beginFill(color, alpha).drawPolygon([d.x, d.y - r, d.x + r, d.y, d.x, d.y + r, d.x - r, d.y]).endFill();
+      }
+      g.lineStyle(width, color, alpha);
       // Sur une grille, le détour avance case par case : le chevron se règle sur la longueur du tronçon
       const k = Math.floor((pts.length - 2) / 2);
       const len = Math.hypot(pts[k + 1].x - pts[k].x, pts[k + 1].y - pts[k].y);

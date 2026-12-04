@@ -51,6 +51,9 @@ Hooks.once("init", () => {
   toggle("autoRotate", "world", true);
   toggle("resume", "world", true);
   toggle("playerMoves", "world", true);
+  toggle("useDoors", "world", true);
+  toggle("closeDoors", "world", true);
+  toggle("secretDoors", "world", false);
 
   game.settings.register(MODULE_ID, "gotoSpeed", {
     name: "ERRANT.Settings.gotoSpeed.Name",
@@ -109,8 +112,9 @@ Hooks.once("init", () => {
       return moveAlong(doc, subdivide([from, ...points], store.gridSize(doc.parent)), options);
     },
     /**
-     * Envoyer des jetons vers un point en contournant les murs (v0.2), en file derrière le premier.
-     * Chez le MJ, ou chez un joueur pour ses propres jetons. Résout true si le meneur a un trajet.
+     * Envoyer des jetons vers un point en contournant les murs (v0.2), en file derrière le premier,
+     * en ouvrant les portes au passage (v0.3). Chez le MJ, ou chez un joueur pour ses propres
+     * jetons. Résout true si le meneur est arrivé.
      * @param {(Token|TokenDocument)[]} tokens  le meneur d'abord
      * @param {{x:number, y:number}} point  centre visé, en pixels de scène
      * @param {{speed?: number}} [options]
@@ -118,7 +122,8 @@ Hooks.once("init", () => {
     goTo: (tokens, point, options) => goTo([tokens].flat().map((tk) => tk?.document ?? tk), point, options),
     /**
      * Trajet qui contourne les murs, de `from` à `to` (scène affichée) : liste de points
-     * sans le départ, ou null si c'est injoignable.
+     * sans le départ, ou null si c'est injoignable. Un point atteint en passant une porte fermée
+     * porte `doors` (ids des murs à ouvrir). Options : { token, doors, secret }.
      */
     findPath: (from, to, options) => findPath(from, to, options),
     /** Faire suivre `target` aux jetons donnés ; target null = arrêter de suivre. */

@@ -1,6 +1,10 @@
 /**
  * Déplacement intelligent (v0.2) : « Aller à » et « Suivre un jeton ».
  *
+ * Portes (v0.3) : dans les deux cas, les jetons ouvrent les portes fermées sur leur route et les
+ * referment derrière eux (réglages « useDoors » et « closeDoors ») ; une porte verrouillée
+ * oblige à un détour.
+ *
  * Aller à : on survole une destination et on appuie sur la touche (G par défaut). Les jetons
  * sélectionnés y vont en contournant les murs. À plusieurs, ils marchent en file dans l'ordre
  * où ils ont été sélectionnés (ordre de marche) : le premier mène, les autres suivent sa trace
@@ -15,7 +19,7 @@
 
 import { MODULE_ID, FLAG_FOLLOW, t, setting, warn } from "./constants.js";
 import { gridSize, tokenCenter, patrolOfToken, isFrozen } from "./store.js";
-import { engine, moveAlong, subdivide, Trail } from "./engine.js";
+import { engine, Convoy } from "./engine.js";
 import { findPath, stopShort } from "./pathfinding.js";
 
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -31,7 +35,7 @@ function controlledDocs() {
 
 /**
  * Envoie des jetons vers un point en contournant les murs, en file derrière le premier.
- * Résout true si le meneur a un trajet.
+ * Résout true si le meneur est arrivé.
  * @param {TokenDocument[]} docs  le meneur d'abord
  * @param {{x:number, y:number}} destination  centre visé, en pixels de scène
  * @param {{speed?: number}} [options]
@@ -40,7 +44,6 @@ export async function goTo(docs, destination, { speed = setting("gotoSpeed") } =
   docs = docs.filter(Boolean);
   if (!docs.length) return false;
   const scene = docs[0].parent;
-  const size = gridSize(scene);
   const leader = docs[0];
   const start = tokenCenter(leader);
   const route = findPath(start, destination, { token: leader, scene });
@@ -48,21 +51,8 @@ export async function goTo(docs, destination, { speed = setting("gotoSpeed") } =
     ui.notifications?.warn(t("Notify.Unreachable", { name: leader.name }));
     return false;
   }
-  const leaderPath = [start, ...route];
-
-  const moves = [moveAlong(leader, subdivide(leaderPath, size), { speed })];
-  docs.slice(1).forEach((doc, i) => {
-    const from = tokenCenter(doc);
-    // Rejoindre la position du meneur, puis prendre sa trace ; s'arrêter (i + 1) cases avant lui.
-    const join = findPath(from, start, { token: doc, scene });
-    if (!join) return ui.notifications?.warn(t("Notify.Unreachable", { name: doc.name }));
-    const trail = new Trail(from);
-    for (const p of [...join, ...route]) trail.push(p);
-    const path = stopShort(trail.slice(trail.start, trail.end), (i + 1) * size);
-    if (path && path.length > 1) moves.push(moveAlong(doc, subdivide(path, size), { speed }));
-  });
-  const results = await Promise.all(moves);
-  return results[0] !== false;
+  // Le groupe suit le meneur en file et ouvre les portes au passage (v0.3)
+  return new Convoy(scene, { speed }).go(docs, route);
 }
 
 /** Touche « Aller à » : les jetons sélectionnés vont vers la case sous la souris. */
@@ -192,7 +182,8 @@ class Followers {
       if (!route) return;
       const path = stopShort([from, ...route], (i + 1) * size);
       if (!path || path.length < 2) return;
-      const move = moveAlong(doc, subdivide(path, size), { speed: setting("gotoSpeed") }).finally(() => {
+      const convoy = new Convoy(scene, { speed: setting("gotoSpeed") });
+      const move = convoy.go([doc], path.slice(1)).finally(() => {
         this.#moving.delete(doc.id);
         if (this.#again.delete(doc.id)) this.catchUp(targetDoc);
       });
