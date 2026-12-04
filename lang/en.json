@@ -51,7 +51,11 @@
       "Empty": "No patrol on this scene.",
       "Trace": "Trace a patrol",
       "AllPatrols": "All patrols",
-      "Roadmap": "Coming: \"go to\" around walls (v0.2), doors (v0.3), wandering and routines (v0.4)."
+      "Roadmap": "Coming soon: doors (v0.3), wandering and routines (v0.4).",
+      "Follows": "Tokens following others",
+      "FollowRow": "<strong>{follower}</strong> follows {target}",
+      "Unfollow": "{name} stops following",
+      "KeysHint": "Select tokens, hover a spot and press <kbd>{goto}</kbd>: they go there around walls, in single file. Hover a token and press <kbd>{follow}</kbd>: they follow it. <kbd>{follow}</kbd> with no token hovered: they stop."
     },
     "Patrol": {
       "DefaultName": "Patrol {n}",
@@ -61,7 +65,7 @@
       "PointsMany": "{n} points",
       "NoToken": "no token",
       "VisibleShort": "visible to players",
-      "CrossesWall": "Crosses a wall",
+      "CrossesWall": "Unreachable point",
       "StartNamed": "Start \"{name}\"",
       "StopNamed": "Stop \"{name}\"",
       "Start": "Start",
@@ -85,12 +89,12 @@
       "AddPoints": "+ Add points",
       "Pause": "Pause",
       "PauseAt": "Pause at point {n}, in seconds",
-      "Wall": "wall",
-      "SegmentWall": "The segment leaving this point crosses a wall",
+      "Wall": "unreachable",
+      "SegmentWall": "No path leads from this point to the next",
       "RemovePoint": "Delete point {n}",
       "RemovePointShort": "Delete this point",
       "DragHint": "Drag a point on the map to move it (Select tool).",
-      "WallAlert": "A segment crosses a wall. In v0.1 the token stops against it and the patrol halts; automatic pathing comes in v0.2.",
+      "WallAlert": "A point is unreachable: a wall cuts the way and there is no detour (closed room, shut door). The patrol will stop there. Walls that can be walked around are no longer a problem.",
       "Options": "Options",
       "Option": {
         "autostart": "Starts with the scene",
@@ -110,7 +114,7 @@
       "One": "point placed",
       "Many": "points placed",
       "Undo": "Remove the last one",
-      "WallWarn": "A segment crosses a wall: the token will stop there. Add a point to go through a door.",
+      "WallWarn": "This point is unreachable: no detour goes around the wall. Move it or open a door.",
       "Finish": "Finish",
       "Cancel": "Cancel"
     },
@@ -136,11 +140,19 @@
       "resume": {
         "Name": "Resume where it stopped",
         "Hint": "After a reload, each patrol heads for its next point instead of the first."
+      },
+      "gotoSpeed": {
+        "Name": "Go-to and follow speed",
+        "Hint": "Speed of tokens sent with go-to or following another, in squares per second."
+      },
+      "playerMoves": {
+        "Name": "Go-to and follow for players",
+        "Hint": "Players can use them on their own tokens."
       }
     },
     "Bridge": {
       "Title": "Linked modules",
-      "Intro": "Other modules will be able to give Errant orders through its API. Nothing is active in v0.1.",
+      "Intro": "Other modules will be able to give orders to Errant through its API. Nothing is active yet.",
       "Later": "later",
       "otium": {
         "Name": "Otium",
@@ -158,14 +170,28 @@
     "Notify": {
       "Created": "Patrol created. Add a token to it, then start it.",
       "PointsAdded": "Points added: {n}.",
-      "Blocked": "\"{name}\" stopped: the token did not reach point {n} (wall, closed door or manual move).",
+      "Blocked": "\"{name}\" stopped: the token did not reach point {n} (no path, closed door or manual move).",
       "NeedToken": "Add a token to this patrol first.",
       "NeedPoints": "A patrol needs at least two points.",
       "NoControlled": "No token is selected on the scene.",
       "TokenTaken": "{token} is already in \"{name}\".",
       "Frozen": "All movement is frozen.",
       "Resumed": "Patrols resume.",
-      "Reset": "Back to the first point."
+      "Reset": "Back to the first point.",
+      "Unreachable": "{name} can't find a path there.",
+      "InPatrol": "{token} is on patrol (\"{name}\"): stop it first.",
+      "Follow": "{tokens}: now following {target}.",
+      "Unfollow": "{tokens}: no longer following anyone."
+    },
+    "Keys": {
+      "GoTo": {
+        "Name": "Errant: go to",
+        "Hint": "Selected tokens walk to the square under the cursor around walls, in single file."
+      },
+      "Follow": {
+        "Name": "Errant: follow",
+        "Hint": "Selected tokens follow the hovered token. With no token hovered: they stop following."
+      }
     }
   }
 }

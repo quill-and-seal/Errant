@@ -6,6 +6,8 @@
 import { MODULE_ID, LAYER_NAME, SPEED_MIN, SPEED_MAX, log } from "./constants.js";
 import * as store from "./store.js";
 import { engine, moveAlong, subdivide } from "./engine.js";
+import { findPath, clearRouteCache } from "./pathfinding.js";
+import { goTo, onGoToKey, onFollowKey, setFollow, followTarget, followLinks, followers } from "./movement.js";
 import { createErrantLayerClass, refreshLayer, activeToolName } from "./layer.js";
 import { openPanel, refreshPanel } from "./panel.js";
 import { uiState, cancelDraft } from "./ui-state.js";
@@ -48,6 +50,32 @@ Hooks.once("init", () => {
   toggle("combatFreeze", "world", true);
   toggle("autoRotate", "world", true);
   toggle("resume", "world", true);
+  toggle("playerMoves", "world", true);
+
+  game.settings.register(MODULE_ID, "gotoSpeed", {
+    name: "ERRANT.Settings.gotoSpeed.Name",
+    hint: "ERRANT.Settings.gotoSpeed.Hint",
+    scope: "world",
+    config: true,
+    type: Number,
+    range: { min: SPEED_MIN, max: SPEED_MAX, step: 0.5 },
+    default: 3,
+    onChange: refreshPanel
+  });
+
+  // Touches : « Aller à » (G) et « Suivre » (F), modifiables dans les réglages de Foundry
+  game.keybindings.register(MODULE_ID, "goto", {
+    name: "ERRANT.Keys.GoTo.Name",
+    hint: "ERRANT.Keys.GoTo.Hint",
+    editable: [{ key: "KeyG" }],
+    onDown: () => onGoToKey()
+  });
+  game.keybindings.register(MODULE_ID, "follow", {
+    name: "ERRANT.Keys.Follow.Name",
+    hint: "ERRANT.Keys.Follow.Hint",
+    editable: [{ key: "KeyF" }],
+    onDown: () => onFollowKey()
+  });
 
   CONFIG.Canvas.layers[LAYER_NAME] = { layerClass: createErrantLayerClass(), group: "interface" };
 
@@ -80,6 +108,26 @@ Hooks.once("init", () => {
       const from = store.tokenCenter(doc);
       return moveAlong(doc, subdivide([from, ...points], store.gridSize(doc.parent)), options);
     },
+    /**
+     * Envoyer des jetons vers un point en contournant les murs (v0.2), en file derrière le premier.
+     * Chez le MJ, ou chez un joueur pour ses propres jetons. Résout true si le meneur a un trajet.
+     * @param {(Token|TokenDocument)[]} tokens  le meneur d'abord
+     * @param {{x:number, y:number}} point  centre visé, en pixels de scène
+     * @param {{speed?: number}} [options]
+     */
+    goTo: (tokens, point, options) => goTo([tokens].flat().map((tk) => tk?.document ?? tk), point, options),
+    /**
+     * Trajet qui contourne les murs, de `from` à `to` (scène affichée) : liste de points
+     * sans le départ, ou null si c'est injoignable.
+     */
+    findPath: (from, to, options) => findPath(from, to, options),
+    /** Faire suivre `target` aux jetons donnés ; target null = arrêter de suivre. */
+    follow: (tokens, target) => setFollow([tokens].flat().map((tk) => tk?.document ?? tk), target?.document ?? target ?? null),
+    unfollow: (tokens) => setFollow([tokens].flat().map((tk) => tk?.document ?? tk), null),
+    /** Id du jeton que suit ce jeton, ou null. */
+    getFollowTarget: (token) => followTarget(token?.document ?? token),
+    /** Liens de suivi d'une scène : [{ follower, target }] (TokenDocument). */
+    getFollowLinks: (scene = canvas.scene) => followLinks(scene),
     openPanel
   };
 });
@@ -131,6 +179,7 @@ Hooks.once("ready", () => {
 });
 
 Hooks.on("canvasReady", () => {
+  clearRouteCache();
   uiState.selected = null;
   uiState.draft = null;
   engine.requestSync();
@@ -148,6 +197,8 @@ Hooks.on("updateScene", async (scene, changes) => {
     }
   }
   if (flagChanged || activated || "active" in changes) engine.requestSync();
+  // Tout relancé : les suiveurs rejoignent leur meneur
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.playing`) && !store.isFrozen(scene)) followers.catchUpAll(scene);
   if (scene.id === canvas.scene?.id && (flagChanged || "grid" in changes)) {
     if (uiState.selected && !store.getPatrol(uiState.selected)) uiState.selected = null;
     refreshAll();
@@ -159,14 +210,31 @@ for (const hook of ["createCombat", "updateCombat", "deleteCombat", "combatStart
   Hooks.on(hook, () => {
     engine.requestSync();
     refreshPanel();
+    if (hook === "deleteCombat" && canvas.scene && !store.isFrozen(canvas.scene)) followers.catchUpAll(canvas.scene);
   });
 }
+
+// Un jeton suivi s'arrête : ses suiveurs le rejoignent (MJ actif) ; liens de suivi dans le panneau
+Hooks.on("updateToken", (doc, changes) => {
+  if ("x" in changes || "y" in changes) followers.onMoved(doc);
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) {
+    refreshPanel();
+    // Nouveau lien : le suiveur rejoint tout de suite son meneur
+    const target = doc.parent?.tokens.get(followTarget(doc));
+    if (target) followers.catchUp(target);
+  }
+});
 
 // Jetons supprimés, murs modifiés, MJ qui se connecte ou part
 for (const hook of ["deleteToken", "createToken"]) Hooks.on(hook, () => {
   engine.requestSync();
   refreshPanel();
 });
-for (const hook of ["createWall", "updateWall", "deleteWall"]) Hooks.on(hook, () => setTimeout(refreshAll, 50));
+for (const hook of ["createWall", "updateWall", "deleteWall"]) {
+  Hooks.on(hook, () => {
+    clearRouteCache();
+    setTimeout(refreshAll, 50);
+  });
+}
 Hooks.on("userConnected", () => engine.requestSync());
 

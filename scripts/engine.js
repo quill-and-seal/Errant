@@ -14,6 +14,7 @@
 
 import { MODULE_ID, FLAG_PROGRESS, log, warn, t, setting, sleep } from "./constants.js";
 import { getPatrols, getPatrol, updatePatrol, isFrozen, gridSize, tokenCenter, topLeftFor } from "./store.js";
+import { findPath, pathLength } from "./pathfinding.js";
 
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 
@@ -56,7 +57,7 @@ export async function moveAlong(doc, centers, { speed = 1.5, autoRotate = settin
 /*  Trace du meneur (pour la file)              */
 /* -------------------------------------------- */
 
-class Trail {
+export class Trail {
   pts = [];
 
   constructor(start) {
@@ -225,20 +226,25 @@ class Runner {
     }
   }
 
-  /** Le meneur va jusqu'au point ; les suivants avancent d'autant sur sa trace, une case derrière. */
+  /**
+   * Le meneur va jusqu'au point en contournant les murs ; les suivants avancent d'autant sur sa
+   * trace, une case derrière. Faux si le point est injoignable ou n'a pas été atteint.
+   */
   async leg(patrol, docs, target) {
     const size = gridSize(this.scene);
     const leader = docs[0];
     const from = tokenCenter(leader);
-    const len = dist(from, target);
+    const route = findPath(from, target, { token: leader, scene: this.scene });
+    if (!route) return false;
+    const len = pathLength([from, ...route]);
     const t0 = Date.now();
 
     this.trail.push(from);
     const sStart = this.trail.end;
-    this.trail.push(target);
+    for (const p of route) this.trail.push(p);
     const sEnd = this.trail.end;
 
-    const moves = [moveAlong(leader, subdivide([from, target], size), { speed: patrol.speed })];
+    const moves = [moveAlong(leader, subdivide([from, ...route], size), { speed: patrol.speed })];
     docs.slice(1).forEach((doc, i) => {
       const gap = (i + 1) * size;
       const s1 = sEnd - gap;
