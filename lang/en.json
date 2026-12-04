@@ -1,0 +1,171 @@
+{
+  "ERRANT": {
+    "Controls": {
+      "Group": "Errant — Movement",
+      "Select": "Select (click a path to open it; on the open patrol, drag a point to move it)",
+      "Trace": "Trace (click = add a point, right-click = remove the last one, Enter = finish, Esc = cancel)",
+      "Panel": "Open the Errant panel"
+    },
+    "Speed": {
+      "One": "{n} square/s",
+      "Many": "{n} squares/s"
+    },
+    "State": {
+      "MovingOne": "{n} patrol moving",
+      "MovingMany": "{n} patrols moving",
+      "Idle": "Nothing is moving",
+      "CountOne": "{n} patrol on the scene",
+      "CountMany": "{n} patrols on the scene",
+      "FrozenTitle": "Everything is frozen",
+      "FrozenSub": "No token moves on this scene",
+      "CombatTitle": "Frozen by combat",
+      "CombatSub": "Resumes automatically when combat ends",
+      "Freeze": "Freeze all",
+      "Resume": "Resume",
+      "NotLeader": "Another connected GM issues the movement orders: the states shown here may be incomplete."
+    },
+    "Status": {
+      "Incomplete": "Incomplete",
+      "Done": "Arrived",
+      "Blocked": "Blocked",
+      "Stopped": "Stopped",
+      "NoToken": "No token",
+      "Combat": "Combat",
+      "Frozen": "Frozen",
+      "Waiting": "Waiting",
+      "Paused": "Paused",
+      "PausedFor": "Pause {n} s",
+      "Moving": "Moving"
+    },
+    "Mode": {
+      "loop": "Loop",
+      "pingpong": "Back and forth",
+      "once": "Once",
+      "loopHint": "After the last point, the token returns to the first one and starts again.",
+      "pingpongHint": "At the end, the token walks the path backwards, forever.",
+      "onceHint": "The token walks the path once and stops at the last point."
+    },
+    "Panel": {
+      "NoScene": "No scene is displayed.",
+      "Patrols": "Patrols on this scene",
+      "Empty": "No patrol on this scene.",
+      "Trace": "Trace a patrol",
+      "AllPatrols": "All patrols",
+      "Roadmap": "Coming: \"go to\" around walls (v0.2), doors (v0.3), wandering and routines (v0.4)."
+    },
+    "Patrol": {
+      "DefaultName": "Patrol {n}",
+      "Name": "Name",
+      "Color": "Path color",
+      "PointsOne": "{n} point",
+      "PointsMany": "{n} points",
+      "NoToken": "no token",
+      "VisibleShort": "visible to players",
+      "CrossesWall": "Crosses a wall",
+      "StartNamed": "Start \"{name}\"",
+      "StopNamed": "Stop \"{name}\"",
+      "Start": "Start",
+      "Stop": "Stop",
+      "Restart": "Restart from the beginning",
+      "Reset": "Back to the first point",
+      "Route": "Route",
+      "Speed": "Speed",
+      "Tokens": "Tokens",
+      "MissingToken": "Deleted token",
+      "Leader": "leads",
+      "Follower": "follows",
+      "RemoveToken": "Remove {name} from the patrol",
+      "RemoveTokenShort": "Remove from the patrol",
+      "NoTokenWarn": "No token: this patrol will not move anyone.",
+      "AddToken": "Add a token",
+      "ChooseToken": "Choose a token from the scene…",
+      "AddControlled": "Add the selected tokens",
+      "FileHint": "Several tokens walk in single file, one square apart, in list order.",
+      "Points": "Waypoints",
+      "AddPoints": "+ Add points",
+      "Pause": "Pause",
+      "PauseAt": "Pause at point {n}, in seconds",
+      "Wall": "wall",
+      "SegmentWall": "The segment leaving this point crosses a wall",
+      "RemovePoint": "Delete point {n}",
+      "RemovePointShort": "Delete this point",
+      "DragHint": "Drag a point on the map to move it (Select tool).",
+      "WallAlert": "A segment crosses a wall. In v0.1 the token stops against it and the patrol halts; automatic pathing comes in v0.2.",
+      "Options": "Options",
+      "Option": {
+        "autostart": "Starts with the scene",
+        "autostartHint": "Starts when the scene becomes active.",
+        "wait": "Waits if the way is blocked",
+        "waitHint": "Waits while another token stands on the next point.",
+        "visible": "Path visible to players",
+        "visibleHint": "Otherwise only the GM sees it."
+      },
+      "Delete": "Delete this patrol",
+      "DeleteConfirm": "Delete the patrol \"{name}\"? Tokens stay where they are."
+    },
+    "Draft": {
+      "Title": "New patrol",
+      "AppendTitle": "Add points to \"{name}\"",
+      "Help": "Click the map to place each point (snapped to the square's center). Right-click: remove the last one. Enter: finish. Esc: cancel.",
+      "One": "point placed",
+      "Many": "points placed",
+      "Undo": "Remove the last one",
+      "WallWarn": "A segment crosses a wall: the token will stop there. Add a point to go through a door.",
+      "Finish": "Finish",
+      "Cancel": "Cancel"
+    },
+    "Settings": {
+      "Title": "Errant settings",
+      "Back": "Back to patrols",
+      "defaultSpeed": {
+        "Name": "Default speed",
+        "Hint": "Speed of new patrols, in squares per second."
+      },
+      "gmPaths": {
+        "Name": "Show paths to the GM",
+        "Hint": "While the Errant controls or panel are open."
+      },
+      "combatFreeze": {
+        "Name": "Freeze during combat",
+        "Hint": "Everything stops when a combat starts on the scene and resumes when it ends."
+      },
+      "autoRotate": {
+        "Name": "Turn tokens toward where they walk",
+        "Hint": "The token faces its direction of movement."
+      },
+      "resume": {
+        "Name": "Resume where it stopped",
+        "Hint": "After a reload, each patrol heads for its next point instead of the first."
+      }
+    },
+    "Bridge": {
+      "Title": "Linked modules",
+      "Intro": "Other modules will be able to give Errant orders through its API. Nothing is active in v0.1.",
+      "Later": "later",
+      "otium": {
+        "Name": "Otium",
+        "Use": "Patrons and staff walking around during service"
+      },
+      "tellus": {
+        "Name": "Tellus",
+        "Use": "Routes that follow places and the ecosystem"
+      },
+      "palisade": {
+        "Name": "Palisade",
+        "Use": "Walls and doors taken into account (v0.3)"
+      }
+    },
+    "Notify": {
+      "Created": "Patrol created. Add a token to it, then start it.",
+      "PointsAdded": "Points added: {n}.",
+      "Blocked": "\"{name}\" stopped: the token did not reach point {n} (wall, closed door or manual move).",
+      "NeedToken": "Add a token to this patrol first.",
+      "NeedPoints": "A patrol needs at least two points.",
+      "NoControlled": "No token is selected on the scene.",
+      "TokenTaken": "{token} is already in \"{name}\".",
+      "Frozen": "All movement is frozen.",
+      "Resumed": "Patrols resume.",
+      "Reset": "Back to the first point."
+    }
+  }
+}

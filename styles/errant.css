@@ -1,0 +1,469 @@
+/* Errant — panneau du MJ. S'appuie sur le thème de Foundry, avec la couleur d'Errant pour l'accent. */
+
+.errant-panel {
+  --errant-accent: #5cc8a8;
+  --errant-accent-soft: rgba(92, 200, 168, 0.16);
+  --errant-warn: #f0b86a;
+  --errant-danger: #e07a62;
+  --errant-info: #7fb8f0;
+  --errant-muted: #a99f8f;
+  --errant-line: rgba(255, 255, 255, 0.12);
+}
+
+.errant-panel .window-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+.errant-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.errant-body small {
+  display: block;
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
+.errant-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- État de la scène --- */
+
+.errant-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--errant-line);
+}
+
+.errant-state-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.errant-state button {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+}
+
+.errant-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 10px;
+  background: var(--errant-muted);
+}
+.errant-dot.go { background: var(--errant-accent); }
+.errant-dot.info { background: var(--errant-info); }
+.errant-dot.danger { background: var(--errant-danger); }
+
+.errant-note {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 0.85em;
+  color: var(--errant-warn);
+  border-bottom: 1px solid var(--errant-line);
+}
+
+/* --- Vue --- */
+
+.errant-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.errant-view h2,
+.errant-view h3 {
+  margin: 4px 0 0;
+  border: none;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--errant-muted);
+}
+
+.errant-view h2 { font-size: 0.85em; }
+
+.errant-hint,
+.errant-empty,
+.errant-roadmap {
+  margin: 0;
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--errant-muted);
+}
+
+.errant-empty { text-align: center; padding: 14px 0; }
+
+.errant-roadmap {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--errant-line);
+  border-radius: 8px;
+}
+
+.errant-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85em;
+  color: var(--errant-warn);
+}
+
+.errant-alert {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(240, 184, 106, 0.45);
+  background: rgba(240, 184, 106, 0.1);
+  border-radius: 8px;
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--errant-warn);
+}
+
+/* --- Boutons --- */
+
+.errant-view button {
+  margin: 0;
+}
+
+.errant-primary {
+  background: var(--errant-accent) !important;
+  border-color: var(--errant-accent) !important;
+  color: #10201b !important;
+  font-weight: 600;
+}
+
+.errant-primary:disabled {
+  background: transparent !important;
+  color: var(--errant-muted) !important;
+}
+
+.errant-primary-info {
+  background: var(--errant-info) !important;
+  border-color: var(--errant-info) !important;
+  color: #10161f !important;
+  font-weight: 600;
+}
+
+.errant-danger {
+  margin-top: 6px !important;
+  border-color: rgba(224, 122, 98, 0.6) !important;
+  color: var(--errant-danger) !important;
+}
+
+.errant-icon {
+  flex: 0 0 32px;
+  width: 32px !important;
+  height: 32px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.errant-icon.big { height: 36px; flex-basis: 40px; width: 40px !important; }
+.errant-icon.active { border-color: var(--errant-accent); color: var(--errant-accent); }
+
+.errant-back {
+  align-self: flex-start;
+  width: auto !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--errant-muted) !important;
+  padding: 0 4px !important;
+}
+
+.errant-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* --- Liste des patrouilles --- */
+
+.errant-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.errant-list li {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.errant-card {
+  flex: 1;
+  min-width: 0;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 4px;
+  padding: 8px 10px !important;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.errant-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.errant-card-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.errant-card-meta {
+  font-size: 0.85em;
+  color: var(--errant-muted);
+}
+
+.errant-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: 0 0 12px;
+}
+
+.errant-run {
+  flex: 0 0 40px;
+  width: 40px !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+.errant-badge {
+  flex: 0 0 auto;
+  font-size: 0.78em;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: rgba(169, 159, 143, 0.18);
+  color: #d6cdbd;
+}
+.errant-badge.go { background: rgba(92, 200, 168, 0.18); color: #8fe3c8; }
+.errant-badge.pause { background: rgba(230, 189, 92, 0.18); color: #f0d18a; }
+.errant-badge.info { background: rgba(127, 184, 240, 0.18); color: #a9d0f5; }
+.errant-badge.warn { background: rgba(240, 184, 106, 0.18); color: #f3cf9a; }
+.errant-badge.danger { background: rgba(224, 122, 98, 0.2); color: #ffb4a6; }
+
+/* --- Détail --- */
+
+.errant-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.errant-name label,
+.errant-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85em;
+  color: var(--errant-muted);
+}
+
+.errant-name input[type="color"] {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.errant-segmented {
+  display: flex;
+  gap: 4px;
+}
+
+.errant-segmented button {
+  flex: 1;
+  font-size: 0.9em;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+.errant-segmented button.active {
+  border-color: var(--errant-accent);
+  background: var(--errant-accent-soft);
+}
+
+.errant-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+  color: var(--errant-muted);
+}
+
+.errant-range input { flex: 1; accent-color: var(--errant-accent); }
+.errant-range output { min-width: 72px; text-align: right; }
+
+.errant-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.errant-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 2px 4px 2px 6px;
+  border: 1px solid var(--errant-line);
+  border-radius: 8px;
+}
+
+.errant-row.warned { border-color: rgba(240, 184, 106, 0.5); }
+.errant-row small { display: inline; }
+
+.errant-token {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  border: 2px solid;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.errant-token img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+}
+
+.errant-num {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  color: #15120e;
+  font-weight: 700;
+  font-size: 0.85em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.errant-pause {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+  color: var(--errant-muted);
+}
+
+.errant-pause input { width: 56px; flex: 0 0 56px; }
+
+.errant-h3-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.errant-h3-row h3 { flex: 1; }
+.errant-h3-row button { flex: 0 0 auto; width: auto; font-size: 0.85em; }
+
+.errant-toggle,
+.errant-bridge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.errant-switch {
+  flex: 0 0 40px;
+  width: 40px !important;
+  height: 22px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: #4a4540 !important;
+  position: relative;
+}
+
+.errant-switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+
+.errant-switch.on { background: var(--errant-accent) !important; }
+.errant-switch.on span { left: 21px; }
+
+/* --- Tracé --- */
+
+.errant-counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--errant-line);
+  border-radius: 10px;
+}
+
+.errant-counter strong {
+  font-size: 1.8em;
+  color: var(--errant-accent);
+  min-width: 34px;
+  text-align: center;
+}
+
+.errant-counter button { flex: 0 0 auto; width: auto; font-size: 0.85em; }
+
+.errant-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--errant-line);
+  border-radius: 10px;
+}
