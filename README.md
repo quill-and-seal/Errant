@@ -45,6 +45,16 @@ https://github.com/quill-and-seal/Errant/releases/latest/download/module.json
 - Sur le tracé d'une patrouille, un petit losange marque chaque porte à ouvrir.
 - Avec **Palisade**, ses murs, grilles et portes sont pris en compte comme les autres ; ses barreaux cachés (lumière seulement) ne gênent pas.
 
+### PNJ vivants (v0.4)
+
+Dans l'onglet **PNJ** du panneau, sélectionne des jetons et clique sur **Donner vie aux jetons sélectionnés**. Dans la fiche d'un PNJ :
+
+- **Où il vit** : une ou plusieurs étapes, chacune avec une **Région** et un mode. **Errer** : il se promène au hasard dans la Région, avec une pause entre deux pas. **Rester** : il y va et s'arrête.
+- **Routine** : avec plusieurs étapes, chacune commence à son heure (heure du monde de Foundry). Le forgeron va à la forge à 8 h et à la taverne à 19 h.
+- **Guet** : quand il voit un jeton de joueur (à portée, sans mur qui bloque la vue), il peut **s'arrêter** tant qu'il le voit, ou **le poursuivre** (il le suit jusqu'à ce que tu défasses le lien). Il peut aussi **prévenir le MJ**. Ça marche aussi pour un garde en patrouille.
+
+Un jeton dans une patrouille en marche, ou qui suit quelqu'un, laisse de côté son errance tant que ça dure. Les PNJ ne bougent que sur la scène affichée par le MJ.
+
 ### Toute la scène
 
 - **Tout figer / Relancer** en haut du panneau : arrête ou reprend tous les déplacements de la scène.
@@ -89,12 +99,15 @@ await errant.moveToken(token, [{ x: 1250, y: 850 }, { x: 1450, y: 850 }], { spee
 
 // v0.2 — aller quelque part en contournant les murs, en file derrière le premier
 await errant.goTo([leader, follower], { x: 2050, y: 1250 }, { speed: 3 });
+errant.getBehavior(token);                // v0.4 : { steps, pause, speed, watch }
+errant.setBehavior(token, { steps: [{ at: 480, region: regionId, mode: "wander" }] });
+errant.getLifeStatus(token);              // { state: "walking" | "resting" | … }
 errant.findPath(from, to);                // trajet sans le départ, ou null si injoignable
                                           // v0.3 : point.doors = portes à ouvrir ; options { token, doors, secret }
 await errant.follow([garde], capitaine);  // unfollow, getFollowTarget, getFollowLinks
 ```
 
-Hooks : `errantArrive` (`{ scene, patrol, index, token }`, quand un meneur atteint un point) et `errantStatus` (état d'une patrouille modifié).
+Hooks : `errantSpotted` (`{ scene, watcher, target, reaction }`, quand un PNJ voit un jeton de joueur), `errantArrive` (`{ scene, patrol, index, token }`, quand un meneur atteint un point) et `errantStatus` (état d'une patrouille modifié).
 
 ## Feuille de route
 

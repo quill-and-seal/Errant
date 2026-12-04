@@ -400,6 +400,9 @@ export class Engine {
   /** id de patrouille → { state, point, until, message } */
   status = new Map();
 
+  /** Jetons immobilisés parce qu'ils voient un joueur (réaction « s'arrête », v0.4). */
+  held = new Set();
+
   #syncTimer = null;
 
   /** Ce client donne-t-il les ordres de mouvement ? */
@@ -433,6 +436,7 @@ export class Engine {
       for (const p of getPatrols(scene)) {
         if (!p.running || p.points.length < 2) continue;
         if (!p.tokens.some((id) => scene.tokens.get(id))) continue;
+        if (p.tokens.some((id) => this.held.has(id))) continue;
         const signature = JSON.stringify([p.mode, p.speed, p.wait, p.tokens, p.points]);
         wanted.set(`${scene.id}.${p.id}`, { scene, patrol: p, signature });
       }

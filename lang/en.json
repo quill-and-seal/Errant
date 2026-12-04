@@ -35,7 +35,8 @@
       "Waiting": "Waiting",
       "Paused": "Paused",
       "PausedFor": "Pause {n} s",
-      "Moving": "Moving"
+      "Moving": "Moving",
+      "Spotted": "Spotted a player"
     },
     "Mode": {
       "loop": "Loop",
@@ -51,11 +52,15 @@
       "Empty": "No patrol on this scene.",
       "Trace": "Trace a patrol",
       "AllPatrols": "All patrols",
-      "Roadmap": "Coming soon: wandering in a Region, routines by time of day, reactions when an NPC sees a player (v0.4).",
+      "Roadmap": "Coming soon: bridges with Otium (tavern) and Tellus (ecosystem).",
       "Follows": "Tokens following others",
       "FollowRow": "<strong>{follower}</strong> follows {target}",
       "Unfollow": "{name} stops following",
-      "KeysHint": "Select tokens, hover a spot and press <kbd>{goto}</kbd>: they go there around walls, in single file. Hover a token and press <kbd>{follow}</kbd>: they follow it. <kbd>{follow}</kbd> with no token hovered: they stop."
+      "KeysHint": "Select tokens, hover a spot and press <kbd>{goto}</kbd>: they go there around walls, in single file. Hover a token and press <kbd>{follow}</kbd>: they follow it. <kbd>{follow}</kbd> with no token hovered: they stop.",
+      "Tab": {
+        "patrols": "Patrols",
+        "npcs": "NPCs"
+      }
     },
     "Patrol": {
       "DefaultName": "Patrol {n}",
@@ -194,7 +199,9 @@
       "Unreachable": "{name} can't find a path there.",
       "InPatrol": "{token} is on patrol (\"{name}\"): stop it first.",
       "Follow": "{tokens}: now following {target}.",
-      "Unfollow": "{tokens}: no longer following anyone."
+      "Unfollow": "{tokens}: no longer following anyone.",
+      "BadTime": "Time not understood: write it HH:MM, for example 08:30.",
+      "Spotted": "{watcher} spotted {target}."
     },
     "Keys": {
       "GoTo": {
@@ -205,6 +212,68 @@
         "Name": "Errant: follow",
         "Hint": "Selected tokens follow the hovered token. With no token hovered: they stop following."
       }
+    },
+    "Life": {
+      "NoRegion": "Region not found",
+      "Now": {
+        "wander": "Wanders in {region}",
+        "stay": "Stays in {region}"
+      },
+      "RoutineCount": "{n}-step routine",
+      "Reaction": {
+        "none": "Nothing",
+        "stop": "Stops while it sees them",
+        "chase": "Chases them",
+        "stopShort": "stops on seeing a player",
+        "chaseShort": "chases players"
+      },
+      "AlertShort": "alerts the GM",
+      "Nothing": "No behavior set",
+      "Status": {
+        "Spotted": "Spotted",
+        "Watching": "Watching",
+        "Combat": "Combat",
+        "Frozen": "Frozen",
+        "Idle": "Idle",
+        "Walking": "Walking",
+        "Resting": "Resting",
+        "NoRegion": "No Region",
+        "Unreachable": "Stuck",
+        "Blocked": "Error"
+      },
+      "WorldTime": "World time: {time}",
+      "Empty": "No living NPCs on this scene.",
+      "AddControlled": "Bring selected tokens to life",
+      "NoRegions": "This scene has no Region: create one (Regions tool) so NPCs can wander in it.",
+      "Help": "An NPC wanders in a Region, or stays there. With several steps, it follows a routine by world time. It can also react when it sees a player token.",
+      "Mode": {
+        "wander": "Wander",
+        "stay": "Stay"
+      },
+      "At": "Time (HH:MM)",
+      "AllDay": "all day",
+      "Region": "Region",
+      "ChooseRegion": "Choose a Region…",
+      "RemoveStep": "Remove this step",
+      "All": "All NPCs",
+      "InPatrol": "This token is in the patrol \"{name}\": while it runs, it comes before its behavior.",
+      "Where": "Where it lives",
+      "StepsHint": "Wander: it strolls at random in the Region. Stay: it goes there and stops. With several steps, each starts at its time.",
+      "NoSteps": "No steps: this NPC does not move, it only watches.",
+      "AddStep": "Add a step",
+      "AddFirstStep": "Choose a Region",
+      "Pace": "Pace",
+      "Pause": "Pause between moves",
+      "PauseMin": "Minimum pause, in seconds",
+      "PauseMax": "Maximum pause, in seconds",
+      "Watch": "Watch",
+      "WhenSees": "When it sees a player token",
+      "Range": "Range",
+      "Cells": "squares",
+      "Alert": "Alert the GM",
+      "AlertHint": "Notification and private chat message.",
+      "WatchHint": "It sees a player in range if no wall blocks sight. Chasing makes it follow the player until you remove the link in the Patrols tab.",
+      "Remove": "Remove its behavior"
     }
   }
 }

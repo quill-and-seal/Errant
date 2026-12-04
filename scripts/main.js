@@ -8,6 +8,7 @@ import * as store from "./store.js";
 import { engine, moveAlong, subdivide } from "./engine.js";
 import { findPath, clearRouteCache } from "./pathfinding.js";
 import { goTo, onGoToKey, onFollowKey, setFollow, followTarget, followLinks, followers } from "./movement.js";
+import { life, getBehavior, setBehavior, updateBehavior, currentStep, worldMinutes } from "./life.js";
 import { createErrantLayerClass, refreshLayer, activeToolName } from "./layer.js";
 import { openPanel, refreshPanel } from "./panel.js";
 import { uiState, cancelDraft } from "./ui-state.js";
@@ -133,6 +134,18 @@ Hooks.once("init", () => {
     getFollowTarget: (token) => followTarget(token?.document ?? token),
     /** Liens de suivi d'une scène : [{ follower, target }] (TokenDocument). */
     getFollowLinks: (scene = canvas.scene) => followLinks(scene),
+    /* --- PNJ vivants (v0.4) --- */
+    /** Comportement d'un jeton : { steps, pause, speed, watch } ou null. */
+    getBehavior: (token) => getBehavior(token?.document ?? token),
+    /** Remplacer le comportement d'un jeton (null pour le retirer). */
+    setBehavior: (token, data) => setBehavior(token?.document ?? token, data),
+    updateBehavior: (token, changes) => updateBehavior(token?.document ?? token, changes),
+    /** Étape de routine en cours pour ce jeton, ou null. */
+    getCurrentStep: (token) => currentStep(getBehavior(token?.document ?? token)),
+    /** État d'un PNJ : { state: "walking" | "resting" | "noRegion" | "unreachable" } ou null. */
+    getLifeStatus: (token) => life.getStatus((token?.document ?? token)?.id),
+    /** Minutes écoulées depuis minuit dans le monde. */
+    worldMinutes: () => worldMinutes(),
     openPanel
   };
 });
@@ -180,12 +193,15 @@ Hooks.on("errantStatus", () => refreshPanel());
 
 Hooks.once("ready", () => {
   engine.sync();
+  life.sync();
   log(`Prêt — ${engine.isLeader ? "ce client donne les ordres de mouvement" : "un autre MJ donne les ordres de mouvement"}.`);
 });
 
 Hooks.on("canvasReady", () => {
   clearRouteCache();
+  life.requestSync();
   uiState.selected = null;
+  uiState.npc = null;
   uiState.draft = null;
   engine.requestSync();
   refreshAll();
@@ -201,7 +217,10 @@ Hooks.on("updateScene", async (scene, changes) => {
       if (p.autostart && !p.running && p.points.length > 1 && p.tokens.length) await store.updatePatrol(p.id, { running: true }, scene);
     }
   }
-  if (flagChanged || activated || "active" in changes) engine.requestSync();
+  if (flagChanged || activated || "active" in changes) {
+    engine.requestSync();
+    life.requestSync();
+  }
   // Tout relancé : les suiveurs rejoignent leur meneur
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.playing`) && !store.isFrozen(scene)) followers.catchUpAll(scene);
   if (scene.id === canvas.scene?.id && (flagChanged || "grid" in changes)) {
@@ -214,6 +233,7 @@ Hooks.on("updateScene", async (scene, changes) => {
 for (const hook of ["createCombat", "updateCombat", "deleteCombat", "combatStart"]) {
   Hooks.on(hook, () => {
     engine.requestSync();
+    life.requestSync();
     refreshPanel();
     if (hook === "deleteCombat" && canvas.scene && !store.isFrozen(canvas.scene)) followers.catchUpAll(canvas.scene);
   });
@@ -221,9 +241,14 @@ for (const hook of ["createCombat", "updateCombat", "deleteCombat", "combatStart
 
 // Un jeton suivi s'arrête : ses suiveurs le rejoignent (MJ actif) ; liens de suivi dans le panneau
 Hooks.on("updateToken", (doc, changes) => {
-  if ("x" in changes || "y" in changes) followers.onMoved(doc);
+  if ("x" in changes || "y" in changes || "hidden" in changes) {
+    followers.onMoved(doc);
+    life.requestWatch();
+  }
   if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) {
     refreshPanel();
+    life.requestSync();
+    life.requestWatch();
     // Nouveau lien : le suiveur rejoint tout de suite son meneur
     const target = doc.parent?.tokens.get(followTarget(doc));
     if (target) followers.catchUp(target);
@@ -241,5 +266,21 @@ for (const hook of ["createWall", "updateWall", "deleteWall"]) {
     setTimeout(refreshAll, 50);
   });
 }
-Hooks.on("userConnected", () => engine.requestSync());
+Hooks.on("userConnected", () => {
+  engine.requestSync();
+  life.requestSync();
+});
+
+// PNJ vivants : l'heure du monde change l'étape des routines ; les Régions changent les errances
+Hooks.on("updateWorldTime", () => {
+  life.requestSync();
+  refreshPanel();
+});
+for (const hook of ["createRegion", "updateRegion", "deleteRegion"]) Hooks.on(hook, () => life.requestSync());
+for (const hook of ["createToken", "deleteToken"]) {
+  Hooks.on(hook, () => {
+    life.requestSync();
+    life.requestWatch();
+  });
+}
 
