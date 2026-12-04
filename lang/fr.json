@@ -35,7 +35,8 @@
       "Waiting": "Attend",
       "Paused": "En pause",
       "PausedFor": "Pause {n} s",
-      "Moving": "En marche"
+      "Moving": "En marche",
+      "Spotted": "A repéré un joueur"
     },
     "Mode": {
       "loop": "Boucle",
@@ -51,11 +52,15 @@
       "Empty": "Aucune patrouille sur cette scène.",
       "Trace": "Tracer une patrouille",
       "AllPatrols": "Toutes les patrouilles",
-      "Roadmap": "Bientôt : errance dans une Région, routines selon l'heure, réactions quand un PNJ voit un joueur (v0.4).",
+      "Roadmap": "Bientôt : les ponts avec Otium (taverne) et Tellus (écosystème).",
       "Follows": "Jetons qui en suivent d'autres",
       "FollowRow": "<strong>{follower}</strong> suit {target}",
       "Unfollow": "{name} arrête de suivre",
-      "KeysHint": "Sélectionne des jetons, survole un endroit et appuie sur <kbd>{goto}</kbd> : ils y vont en contournant les murs, en file. Survole un jeton et appuie sur <kbd>{follow}</kbd> : ils le suivent. <kbd>{follow}</kbd> sans jeton survolé : ils arrêtent."
+      "KeysHint": "Sélectionne des jetons, survole un endroit et appuie sur <kbd>{goto}</kbd> : ils y vont en contournant les murs, en file. Survole un jeton et appuie sur <kbd>{follow}</kbd> : ils le suivent. <kbd>{follow}</kbd> sans jeton survolé : ils arrêtent.",
+      "Tab": {
+        "patrols": "Patrouilles",
+        "npcs": "PNJ"
+      }
     },
     "Patrol": {
       "DefaultName": "Patrouille {n}",
@@ -194,7 +199,9 @@
       "Unreachable": "{name} ne trouve aucun chemin jusque-là.",
       "InPatrol": "{token} est en patrouille (« {name} ») : arrête-la d'abord.",
       "Follow": "{tokens} : suit {target}.",
-      "Unfollow": "{tokens} : ne suit plus personne."
+      "Unfollow": "{tokens} : ne suit plus personne.",
+      "BadTime": "Heure non comprise : écris-la HH:MM, par exemple 08:30.",
+      "Spotted": "{watcher} a repéré {target}."
     },
     "Keys": {
       "GoTo": {
@@ -205,6 +212,68 @@
         "Name": "Errant : suivre",
         "Hint": "Les jetons sélectionnés suivent le jeton survolé. Sans jeton survolé : ils arrêtent de suivre."
       }
+    },
+    "Life": {
+      "NoRegion": "Région introuvable",
+      "Now": {
+        "wander": "Erre dans {region}",
+        "stay": "Reste dans {region}"
+      },
+      "RoutineCount": "routine de {n} étapes",
+      "Reaction": {
+        "none": "Rien",
+        "stop": "S'arrête tant qu'il le voit",
+        "chase": "Le poursuit",
+        "stopShort": "s'arrête s'il voit un joueur",
+        "chaseShort": "poursuit les joueurs"
+      },
+      "AlertShort": "prévient le MJ",
+      "Nothing": "Aucun comportement réglé",
+      "Status": {
+        "Spotted": "A repéré",
+        "Watching": "Guette",
+        "Combat": "Combat",
+        "Frozen": "Figé",
+        "Idle": "Immobile",
+        "Walking": "Marche",
+        "Resting": "Se repose",
+        "NoRegion": "Sans Région",
+        "Unreachable": "Bloqué",
+        "Blocked": "Erreur"
+      },
+      "WorldTime": "Heure du monde : {time}",
+      "Empty": "Aucun PNJ vivant sur cette scène.",
+      "AddControlled": "Donner vie aux jetons sélectionnés",
+      "NoRegions": "Cette scène n'a aucune Région : crées-en une (outil Régions) pour que les PNJ puissent y errer.",
+      "Help": "Un PNJ erre dans une Région, ou y reste. Avec plusieurs étapes, il suit une routine selon l'heure du monde. Il peut aussi réagir quand il voit un jeton de joueur.",
+      "Mode": {
+        "wander": "Errer",
+        "stay": "Rester"
+      },
+      "At": "Heure (HH:MM)",
+      "AllDay": "toute la journée",
+      "Region": "Région",
+      "ChooseRegion": "Choisir une Région…",
+      "RemoveStep": "Supprimer cette étape",
+      "All": "Tous les PNJ",
+      "InPatrol": "Ce jeton est dans la patrouille « {name} » : tant qu'elle tourne, elle passe avant son comportement.",
+      "Where": "Où il vit",
+      "StepsHint": "Errer : il se promène au hasard dans la Région. Rester : il y va et s'arrête. Avec plusieurs étapes, chacune commence à son heure.",
+      "NoSteps": "Aucune étape : ce PNJ ne bouge pas, il guette seulement.",
+      "AddStep": "Ajouter une étape",
+      "AddFirstStep": "Choisir une Région",
+      "Pace": "Allure",
+      "Pause": "Pause entre deux pas",
+      "PauseMin": "Pause minimale, en secondes",
+      "PauseMax": "Pause maximale, en secondes",
+      "Watch": "Guet",
+      "WhenSees": "Quand il voit un jeton de joueur",
+      "Range": "Portée",
+      "Cells": "cases",
+      "Alert": "Prévenir le MJ",
+      "AlertHint": "Notification et message privé dans le chat.",
+      "WatchHint": "Il voit un joueur à portée si aucun mur ne bloque la vue. Le poursuivre le fait suivre le joueur jusqu'à ce que tu défasses le lien dans l'onglet Patrouilles.",
+      "Remove": "Retirer son comportement"
     }
   }
 }

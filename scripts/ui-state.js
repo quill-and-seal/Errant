@@ -17,7 +17,11 @@ export const uiState = {
   /** Vue des réglages ouverte dans le panneau. */
   settings: false,
   /** Panneau ouvert. */
-  panelOpen: false
+  panelOpen: false,
+  /** Onglet de la liste : « patrols » ou « npcs » (v0.4). */
+  tab: "patrols",
+  /** PNJ affiché en détail (id de jeton). */
+  npc: null
 };
 
 export function changed() {
@@ -26,6 +30,7 @@ export function changed() {
 
 export function selectPatrol(id) {
   uiState.selected = id;
+  if (id) uiState.tab = "patrols";
   uiState.settings = false;
   uiState.draft = null;
   changed();

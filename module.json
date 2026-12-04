@@ -1,8 +1,8 @@
 {
   "id": "errant",
   "title": "Errant",
-  "description": "Déplacements automatisés des jetons pour Foundry VTT : patrouilles tracées par le MJ, « aller à » et « suivre » qui contournent les murs et ouvrent les portes, file de jetons, arrêt en combat. Un moteur commun et une API, pour aller plus loin à chaque version.",
-  "version": "0.3.0",
+  "description": "Déplacements automatisés des jetons pour Foundry VTT : patrouilles tracées par le MJ, « aller à » et « suivre » qui contournent les murs et ouvrent les portes, PNJ qui errent, suivent une routine et réagissent quand ils voient un joueur, file de jetons, arrêt en combat. Un moteur commun et une API, pour aller plus loin à chaque version.",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
@@ -33,7 +33,7 @@
   ],
   "url": "https://github.com/quill-and-seal/Errant",
   "manifest": "https://github.com/quill-and-seal/Errant/releases/latest/download/module.json",
-  "download": "https://github.com/quill-and-seal/Errant/releases/download/v0.3.0/module.zip",
+  "download": "https://github.com/quill-and-seal/Errant/releases/download/v0.4.0/module.zip",
   "bugs": "https://github.com/quill-and-seal/Errant/issues",
   "license": "LICENSE",
   "readme": "README.md"

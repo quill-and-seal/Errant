@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+Les PNJ vivants.
+
+- **Onglet PNJ** dans le panneau : sélectionne des jetons et clique sur **Donner vie aux jetons sélectionnés**. Chacun reçoit un comportement, réglable dans sa fiche.
+- **Errance dans une Région** : le PNJ va de case en case au hasard dans la Région, avec une pause réglable entre deux pas. Il contourne les murs et ouvre les portes comme les autres.
+- **Rester** : le PNJ va dans la Région et s'y arrête.
+- **Routines selon l'heure du monde** : plusieurs étapes, chacune avec son heure, sa Région et son mode (errer ou rester). Le forgeron va à la forge à 8 h, à la taverne à 19 h. L'étape change quand l'heure du monde avance.
+- **Guet** : quand un PNJ voit un jeton de joueur (à portée et sans mur qui bloque la vue), il peut **s'arrêter** tant qu'il le voit, ou **le poursuivre**. Il peut aussi **prévenir le MJ** (notification et message privé).
+- Le guet marche aussi pour les gardes en patrouille : une patrouille dont un jeton a repéré un joueur s'arrête, puis reprend.
+- API : `getBehavior`, `setBehavior`, `updateBehavior`, `getCurrentStep`, `getLifeStatus`, `worldMinutes`, et le hook `errantSpotted` (`{ scene, watcher, target, reaction }`).
+- Le panneau ne se redessine plus pendant qu'on tape dans un champ.
+
 ## 0.3.0
 
 Les portes.

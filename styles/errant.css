@@ -481,3 +481,11 @@
   line-height: 1.3;
   opacity: 0.9;
 }
+
+/* PNJ vivants (v0.4) */
+.errant-tabs { margin-bottom: 4px; }
+.errant-steps { display: flex; flex-direction: column; gap: 8px; }
+.errant-step { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border: 1px solid var(--errant-line); border-radius: 8px; }
+.errant-step.current { border-color: var(--errant-accent, #5cc8a8); }
+.errant-step input[name=stepAt] { width: 5.5em; flex: none; text-align: center; }
+.errant-pause input[type=number] { width: 4.5em; }

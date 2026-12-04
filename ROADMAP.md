@@ -22,7 +22,7 @@ Une base de déplacement commune, puis on empile les comportements version aprè
 - Porte verrouillée : détour.
 - Murs de Palisade pris en compte.
 
-## v0.4 — PNJ vivants
+## v0.4 — PNJ vivants ✓
 
 - Errance dans une Région.
 - Routines selon l'heure du monde.
