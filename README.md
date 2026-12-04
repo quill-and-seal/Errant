@@ -37,6 +37,14 @@ https://github.com/quill-and-seal/Errant/releases/latest/download/module.json
 - **Suivre** : sélectionne des jetons, survole celui à suivre et appuie sur **F**. Ils le rejoignent en file chaque fois qu'il s'arrête. **F** sans jeton survolé : ils arrêtent de suivre. Le panneau du MJ liste qui suit qui, avec un bouton pour défaire chaque lien.
 - Les touches se changent dans **Configurer les contrôles**. Les joueurs peuvent s'en servir sur leurs propres jetons, sauf si le MJ le désactive.
 
+### Portes (v0.3)
+
+- Les jetons **ouvrent les portes fermées** sur leur route : le meneur s'arrête devant, l'ouvre, et le groupe passe. La porte est **refermée** quand tout le groupe l'a franchie.
+- Une **porte verrouillée** n'est jamais ouverte : le jeton fait un détour, ou le point est signalé injoignable.
+- Les **portes secrètes** ne servent qu'aux jetons déplacés par le MJ, si le réglage est activé.
+- Sur le tracé d'une patrouille, un petit losange marque chaque porte à ouvrir.
+- Avec **Palisade**, ses murs, grilles et portes sont pris en compte comme les autres ; ses barreaux cachés (lumière seulement) ne gênent pas.
+
 ### Toute la scène
 
 - **Tout figer / Relancer** en haut du panneau : arrête ou reprend tous les déplacements de la scène.
@@ -49,7 +57,7 @@ Les jetons qui marchent, et seulement les chemins marqués « visibles des joueu
 
 ### Murs
 
-Depuis la v0.2, Errant contourne les murs : il cherche un trajet case par case (grille carrée, hexagonale ou sans grille) et le jeton fait le détour. Sur le tracé, un segment coupé par un mur est dessiné par son détour. Seul un point **injoignable** (pièce fermée, porte close) reste en orange ; si le jeton ne peut pas l'atteindre, la patrouille s'arrête et le MJ est prévenu.
+Depuis la v0.2, Errant contourne les murs : il cherche un trajet case par case (grille carrée, hexagonale ou sans grille) et le jeton fait le détour. Sur le tracé, un segment coupé par un mur est dessiné par son détour. Seul un point **injoignable** (pièce fermée, porte verrouillée) reste en orange ; si le jeton ne peut pas l'atteindre, la patrouille s'arrête et le MJ est prévenu.
 
 Les murs ne sont connus que sur la scène affichée : une patrouille qui tourne sur la scène active pendant que le MJ en regarde une autre marche en ligne droite, comme en v0.1.
 
@@ -59,7 +67,7 @@ Seul le **MJ actif** (celui que Foundry désigne) donne les ordres de mouvement,
 
 ## Réglages
 
-Dans le panneau (roue dentée) ou dans les réglages du module : vitesse par défaut des patrouilles, vitesse d'« aller à » et du suivi, tracés visibles du MJ, arrêt en combat, rotation des jetons dans le sens de la marche, reprise après rechargement, « aller à » et « suivre » pour les joueurs.
+Dans le panneau (roue dentée) ou dans les réglages du module : vitesse par défaut des patrouilles, vitesse d'« aller à » et du suivi, tracés visibles du MJ, arrêt en combat, rotation des jetons dans le sens de la marche, reprise après rechargement, « aller à » et « suivre » pour les joueurs, portes ouvertes au passage et refermées derrière soi, portes secrètes pour les PNJ.
 
 ## API
 
@@ -82,6 +90,7 @@ await errant.moveToken(token, [{ x: 1250, y: 850 }, { x: 1450, y: 850 }], { spee
 // v0.2 — aller quelque part en contournant les murs, en file derrière le premier
 await errant.goTo([leader, follower], { x: 2050, y: 1250 }, { speed: 3 });
 errant.findPath(from, to);                // trajet sans le départ, ou null si injoignable
+                                          // v0.3 : point.doors = portes à ouvrir ; options { token, doors, secret }
 await errant.follow([garde], capitaine);  // unfollow, getFollowTarget, getFollowLinks
 ```
 

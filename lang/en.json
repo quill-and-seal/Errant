@@ -51,7 +51,7 @@
       "Empty": "No patrol on this scene.",
       "Trace": "Trace a patrol",
       "AllPatrols": "All patrols",
-      "Roadmap": "Coming soon: doors (v0.3), wandering and routines (v0.4).",
+      "Roadmap": "Coming soon: wandering in a Region, routines by time of day, reactions when an NPC sees a player (v0.4).",
       "Follows": "Tokens following others",
       "FollowRow": "<strong>{follower}</strong> follows {target}",
       "Unfollow": "{name} stops following",
@@ -94,7 +94,7 @@
       "RemovePoint": "Delete point {n}",
       "RemovePointShort": "Delete this point",
       "DragHint": "Drag a point on the map to move it (Select tool).",
-      "WallAlert": "A point is unreachable: a wall cuts the way and there is no detour (closed room, shut door). The patrol will stop there. Walls that can be walked around are no longer a problem.",
+      "WallAlert": "A point is unreachable: a wall cuts the way and there is no detour (closed room, locked door). The patrol will stop there. Walls that can be walked around and doors that can be opened are not a problem.",
       "Options": "Options",
       "Option": {
         "autostart": "Starts with the scene",
@@ -114,7 +114,7 @@
       "One": "point placed",
       "Many": "points placed",
       "Undo": "Remove the last one",
-      "WallWarn": "This point is unreachable: no detour goes around the wall. Move it or open a door.",
+      "WallWarn": "This point is unreachable: no detour and no door that can be opened. Move it or unlock a door.",
       "Finish": "Finish",
       "Cancel": "Cancel"
     },
@@ -148,11 +148,23 @@
       "playerMoves": {
         "Name": "Go-to and follow for players",
         "Hint": "Players can use them on their own tokens."
+      },
+      "useDoors": {
+        "Name": "Open doors on the way",
+        "Hint": "Tokens go through closed doors (not locked doors, which they walk around)."
+      },
+      "closeDoors": {
+        "Name": "Close doors behind",
+        "Hint": "A door opened on the way is closed once the whole group has gone through."
+      },
+      "secretDoors": {
+        "Name": "NPCs know secret doors",
+        "Hint": "Tokens moved by the GM also use secret doors. Never players' tokens."
       }
     },
     "Bridge": {
       "Title": "Linked modules",
-      "Intro": "Other modules will be able to give orders to Errant through its API. Nothing is active yet.",
+      "Intro": "Other modules will be able to give orders to Errant through its API. Palisade walls are already taken into account.",
       "Later": "later",
       "otium": {
         "Name": "Otium",
@@ -164,13 +176,14 @@
       },
       "palisade": {
         "Name": "Palisade",
-        "Use": "Walls and doors taken into account (v0.3)"
-      }
+        "Use": "Walls, grilles and doors taken into account (v0.3)"
+      },
+      "Ready": "supported"
     },
     "Notify": {
       "Created": "Patrol created. Add a token to it, then start it.",
       "PointsAdded": "Points added: {n}.",
-      "Blocked": "\"{name}\" stopped: the token did not reach point {n} (no path, closed door or manual move).",
+      "Blocked": "\"{name}\" stopped: the token did not reach point {n} (no path, locked door or manual move).",
       "NeedToken": "Add a token to this patrol first.",
       "NeedPoints": "A patrol needs at least two points.",
       "NoControlled": "No token is selected on the scene.",

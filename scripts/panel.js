@@ -14,7 +14,7 @@ const { ApplicationV2 } = foundry.applications.api;
 
 const ICON = { play: "fa-solid fa-play", pause: "fa-solid fa-pause" };
 const MODE_ICON = { loop: "fa-solid fa-repeat", pingpong: "fa-solid fa-right-left", once: "fa-solid fa-arrow-right-long" };
-const SETTING_TOGGLES = ["gmPaths", "combatFreeze", "autoRotate", "resume", "playerMoves"];
+const SETTING_TOGGLES = ["gmPaths", "combatFreeze", "autoRotate", "resume", "playerMoves", "useDoors", "closeDoors", "secretDoors"];
 const BRIDGES = ["otium", "tellus", "palisade"];
 
 const fmt = (n) => String(n).replace(".", game.i18n.lang === "fr" ? "," : ".");
@@ -357,7 +357,7 @@ export class ErrantPanel extends ApplicationV2 {
     }).join("");
     const bridges = BRIDGES.map((b) => {
       const active = game.modules.get(b)?.active;
-      return `<div class="errant-bridge"><span class="errant-dot ${active ? "info" : "muted"}"></span><span class="errant-grow">${t(`Bridge.${b}.Name`)}<small>${t(`Bridge.${b}.Use`)}</small></span><small>${t("Bridge.Later")}</small></div>`;
+      return `<div class="errant-bridge"><span class="errant-dot ${active ? "info" : "muted"}"></span><span class="errant-grow">${t(`Bridge.${b}.Name`)}<small>${t(`Bridge.${b}.Use`)}</small></span><small>${t(b === "palisade" ? "Bridge.Ready" : "Bridge.Later")}</small></div>`;
     }).join("");
     return `<h2>${t("Settings.Title")}</h2>
       <label class="errant-range">${t("Settings.defaultSpeed.Name")}
